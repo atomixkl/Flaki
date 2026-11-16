@@ -64,6 +64,9 @@ class vzajemodiji(commands.Cog):
         "https://cdn.discordapp.com/attachments/1447644388590092462/1455229605937156116/TlkNJDU.gif",
         "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/a4/6d/nH7q41KIrvdkMl0Y9ZOk.gif",
         "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/51/1d/Dfvpu8dfu7pCnJ.gif"
+        "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/6f/38/TwsfTSjrvDHltPFe.gif",
+        "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/d7/59/1JDj9Gxaj0E1JdweHPR.gif",
+        "https://cdn.discordapp.com/attachments/1393267430876512266/1571593199154368692/tokyo-mew-mew-anime-cat-pat.gif"
 
 
         ]
@@ -80,7 +83,10 @@ class vzajemodiji(commands.Cog):
     async def kiss(self, interaction: discord.Interaction, користувач: discord.Member):
 
         gifky = [
-        "https://tenor.com/view/furry-furry-kiss-leash-gif-5474272115302089942"
+        "https://cdn.discordapp.com/attachments/1393267430876512266/1571593228766023761/a6e2562a699988c1.gif",
+        "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/40/91/pfS7SfsHvg4s.gif",
+        "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/25/4f/XTipzxtbQ0pOI.gif",
+        "https://cdn.discordapp.com/attachments/1305201540973199412/1571595564552945834/GmQNeBZ4hK6X.gif"
 
 
         ]

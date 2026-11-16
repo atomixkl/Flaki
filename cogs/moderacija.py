@@ -1,6 +1,7 @@
 import discord
 import re
 import datetime
+import asyncio
 from discord.ext import commands
 from discord import app_commands
 
@@ -49,8 +50,21 @@ class moderacija(commands.Cog):
     @app_commands.command(name="unban", description="Знімає бан з користувача")
     @app_commands.guild_only()
     @app_commands.default_permissions(ban_members=True)
-    async def unban(self, interaction: discord.Interaction, користувач: discord.User, приховано: bool = False):
-        embed = discord.Embed(description=f"✅ Успішно знято бан з {користувач.mention}", color=discord.Color.from_str("#3feb45"))
+    async def unban(self, interaction: discord.Interaction, id_користувача: str, приховано: bool = False):
+        try:
+            usrid = discord.Object(id=int(id_користувача))
+            await interaction.guild.unban(usrid)
+
+        except ValueError:
+            return await interaction.response.send_message("Не правильно введений ID (повинні бути тільки цифри)", ephemeral=True)
+        except discord.NotFound:
+            return await interaction.response.send_message("Користувача немає в бані на цьому сервері", ephemeral=True)
+        except discord.Forbidden:
+            return await interaction.response.send_message("У мене немає прав, аби розбанювати учасників", ephemeral=True)
+        except Exception as e:
+            return await interaction.response.send_message(f"Щось пішло не так: {e}", ephemeral=True)
+
+        embed = discord.Embed(description=f"✅ Успішно знято бан з <@{id_користувача}>", color=discord.Color.from_str("#3feb45"))
         await interaction.response.send_message(embed=embed, ephemeral=приховано)
 
 
@@ -65,10 +79,11 @@ class moderacija(commands.Cog):
 
 
 
-    @app_commands.command(name="tempban", description="Видає тимчасовий бан користувачу")
+    @app_commands.command(name="tempban", description="Видає тимчасовий бан користувачу (не працює)")
     @app_commands.guild_only()
     @app_commands.default_permissions(ban_members=True)
     async def tempban(self, interaction: discord.Interaction, користувач: discord.User, час: str, причина: str | None = None, приховано: bool = False):
+
         embed = discord.Embed(description=f"🔨 {користувач.mention} отримали тимчасовий бан", color=discord.Color.from_str("#ed3326"))
         await interaction.response.send_message(embed=embed, ephemeral=приховано)
 
@@ -126,6 +141,46 @@ class moderacija(commands.Cog):
         except Exception as e:
             await interaction.response.send_message(f"Не вдалося видати таймаут: {e}", ephemeral=True)
 
+
+
+    @app_commands.command(name="untimeout", description="Прибирає таймаут у користувача")
+    @app_commands.guild_only()
+    @app_commands.default_permissions(moderate_members=True)
+    async def untimeout(self, interaction: discord.Interaction, користувач: discord.Member, приховано: bool = False):
+
+        if not interaction.user.guild_permissions.moderate_members:
+            return await interaction.response.send_message("Ви не маєте прав, щоб знімати таймаут", ephemeral=True)
+
+        if not interaction.guild.me.guild_permissions.moderate_members:
+            return await interaction.response.send_message("У мене не достатньо прав, щоб знімати таймаут", ephemeral=True)
+
+        try:
+            людина = interaction.guild.get_member(користувач.id) or await interaction.guild.fetch_member(користувач.id)
+        except discord.NotFound:
+            людина = None
+
+        if людина is None:
+            return await interaction.response.send_message("Цього користувача немає на сервері", ephemeral=True)
+
+        if людина.top_role >= interaction.user.top_role and interaction.user != interaction.guild.owner:
+            return await interaction.response.send_message("Не можна знімати таймаут користувачу, що має роль на тому ж рівні або вище ніж у вас", ephemeral=True)
+        
+        if людина.top_role >= interaction.guild.me.top_role:
+            return await interaction.response.send_message("Я не можу зняти таймаут користувачу, бо її роль на рівні моєї або вища", ephemeral=True)
+        
+        if людина == interaction.guild.owner or людина.guild_permissions.administrator:
+            return await interaction.response.send_message("Я не можу зняти таймаут власнику чи адміністратору сервера", ephemeral=True)
+
+        if not людина.is_timed_out():
+            return await interaction.response.send_message("Цей користувач не має активного таймауту", ephemeral=True)
+
+        try:
+            await людина.timeout(None)
+            embed = discord.Embed(description=f"✅ Успішно знято таймаут з {людина.mention}", color=discord.Color.from_str("#3feb45"))
+            await interaction.response.send_message(embed=embed, ephemeral=приховано)
+        except Exception as e:
+            await interaction.response.send_message(f"Не вдалося зняти таймаут: {e}", ephemeral=True)
+        
 
 
     @app_commands.command(name="kick", description="Викидає користувача зі сервера")
