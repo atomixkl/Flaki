@@ -24,7 +24,7 @@ class vzajemodiji(commands.Cog):
 
         rgif = random.choice(gifky)
 
-        embed = discord.Embed(description=f"**{interaction.user.mention} обійняли {користувач.mention}**")
+        embed = discord.Embed(description=f"**{interaction.user.mention} обійняли {користувач.mention}**", color=discord.Color.from_str("#e4477c"))
         embed.set_image(url=rgif)
         print(rgif)
         await interaction.response.send_message(content=користувач.mention, embed=embed)
@@ -44,7 +44,7 @@ class vzajemodiji(commands.Cog):
 
         rgif = random.choice(gifky)
 
-        embed = discord.Embed(description=f"**{interaction.user.mention} обійняли {користувач.mention}**")
+        embed = discord.Embed(description=f"**{interaction.user.mention} обійняли {користувач.mention}**", color=discord.Color.from_str("#e4477c"))
         embed.set_image(url=rgif)
         print(rgif)
         await interaction.response.send_message(content=користувач.mention, embed=embed)
@@ -73,7 +73,7 @@ class vzajemodiji(commands.Cog):
 
         rgif = random.choice(gifky)
 
-        embed = discord.Embed(description=f"**{interaction.user.mention} погладили {користувач.mention}**")
+        embed = discord.Embed(description=f"**{interaction.user.mention} погладили {користувач.mention}**", color=discord.Color.from_str("#e4477c"))
         embed.set_image(url=rgif)
         print(rgif)
         await interaction.response.send_message(content=користувач.mention, embed=embed)
@@ -93,11 +93,13 @@ class vzajemodiji(commands.Cog):
 
         rgif = random.choice(gifky)
 
-        embed = discord.Embed(description=f"**{interaction.user.mention} поцілували {користувач.mention}**")
+        embed = discord.Embed(description=f"**{interaction.user.mention} поцілували {користувач.mention}**", color=discord.Color.from_str("#e4477c"))
         embed.set_image(url=rgif)
         print(rgif)
         await interaction.response.send_message(content=користувач.mention, embed=embed)
 
+
+# #e4477c рожевий
 
 async def setup(bot):
     await bot.add_cog(vzajemodiji(bot))

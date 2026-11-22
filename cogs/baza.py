@@ -47,7 +47,6 @@ class bya(commands.Cog):
                 "https://klipy.com/gifs/furry-wypher-appear",
                 "https://klipy.com/gifs/wypher-furry-nuzzles-plushy",
                 "https://klipy.com/gifs/umbreon-espeon-7",
-                "https://klipy.com/gifs/get-tailed-idiot",
                 "https://klipy.com/gifs/furry-wypher-fidget-spinner",
                 "https://cdn.discordapp.com/attachments/1091441098829856949/1568514127125684245/attachment-127-1.gif",
                 "https://tenor.com/view/girl-meow-cute-meme-funny-gif-16874634335787195581",
@@ -83,14 +82,15 @@ class bya(commands.Cog):
                 "https://klipy.com/gifs/3-414",
                 "https://cdn.discordapp.com/attachments/1305201294872674348/1412049391472218182/image0.gif",
                 "https://cdn.discordapp.com/attachments/551911984149299220/1321542559603888158/furry_worry_speech.gif",
-                "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExMnF1b2l1cHVoYjZ1YTZxaW5mMTY5OGRzb2t1bnR4djY1ZzZ5b2x6YiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/QBRAwQKQzTl9lScCOj/giphy.gif"
+                "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExMnF1b2l1cHVoYjZ1YTZxaW5mMTY5OGRzb2t1bnR4djY1ZzZ5b2x6YiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/QBRAwQKQzTl9lScCOj/giphy.gif",
+                "https://cdn.discordapp.com/attachments/1528717535619579934/1566417282589130772/image0.gif"
 
         
         ]
         obrgif = random.choice(gifs)
 
         await interaction.response.send_message(obrgif)
-
+        
 
 async def setup(bot):
     await bot.add_cog(bya(bot))

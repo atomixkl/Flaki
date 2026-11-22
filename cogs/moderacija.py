@@ -120,7 +120,7 @@ class moderacija(commands.Cog):
         if людина == interaction.guild.owner or людина.guild_permissions.administrator:
             return await interaction.response.send_message("Я не можу видати таймаут власнику чи адміністратору сервера", ephemeral=True)
 
-        match = re.match(r"^(\d+)([smhd])$", час.lower())
+        match = re.match(r"^(\d+)([smhdy])$", час.lower())
         if not match:
             return await interaction.response.send_message("Неправильний формат часу. Формати: 30s, 10m, 1h, 1d", ephemeral=True)
 
