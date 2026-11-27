@@ -7,7 +7,7 @@ class randomik(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @app_commands.command(name="coin", description="Підкинути монетку")
+    @app_commands.command(name="flipcoin", description="Випаде тризуб або число?")
     async def coin(self, interaction: discord.Interaction, приховано: bool = False):
         ls = ["Випав тризуб!", "Випало число!"]
         rls = random.choice(ls)
@@ -17,8 +17,8 @@ class randomik(commands.Cog):
 
 
 
-    @app_commands.command(name="randnumber", description="Отримайте рандомне число")
-    async def randnumber(self, interaction: discord.Interaction, від: int, до: int, приховано: bool = False):
+    @app_commands.command(name="rnumber", description="Отримайте рандомне число")
+    async def rnumber(self, interaction: discord.Interaction, від: int, до: int, приховано: bool = False):
         try:
             if від > до:
                 return await interaction.response.send_message("Початкове число повинно бути менше за кінцеве", ephemeral=True)
