@@ -1,4 +1,4 @@
 .env
-cogs/nebezpeka.py
+cogs/ns.py
 __pycache__
 data

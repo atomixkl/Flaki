@@ -5,11 +5,11 @@
 
 *    1.1 Ban
     
-*    1.2 Temp ban
+*    1.2 Temp ban and temp ban list
 
 *    1.3 Kick
 
-*    1.4 Warn (with customizability) and soft warn
+*    1.4 Warn (with customizability), soft warn, clear warns and warn list
 
 *    1.5 Timeout
 
@@ -17,7 +17,9 @@
 
 **2. Fun:**
 
-*   People can interact with each other with commands 
+*   2.1 People can interact with each other with commands 
+
+*   2.2 Flip the coin, chosing random number
 
 **3. Counting game:**
 
@@ -37,7 +39,11 @@
 
 **7. AI:**
 
-* You can ask anything AI with its own personality 
+* You can ask anything AI with its own personality
+
+**8. Send messages as the bot:**
+
+* Regular texts and embeds
 
 
 ## How to try:
@@ -62,4 +68,4 @@ GMN_KEY="Your Gemini api key"
 python Flaki.py
 ```
 
-(You should reload Discord with Ctrl + R if you don't have any commands)
+(If you don't have any commands, you should reload Discord with Ctrl + R)
