@@ -78,6 +78,12 @@ python Flaki.py
 
 *   Use /set_timezone and enter your "Continent/City" for example: "Europe/Kyiv"
 
+**2. Set channel for reports from members:**
+
+*   Use /set_reports_channel and select channel for moderators only
+
+
+
 
 
 (If you don't have any commands, you should reload Discord with Ctrl + R)
