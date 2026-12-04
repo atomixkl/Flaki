@@ -15,7 +15,7 @@ intents.members = True
 
 class Flaki(commands.Bot):
     def __init__(self):
-        super().__init__(command_prefix="!", intents=intents)
+        super().__init__(command_prefix="::", intents=intents)
 
     async def on_ready(self):
         try:

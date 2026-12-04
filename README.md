@@ -1,4 +1,5 @@
-# Flaki
+# Flaki — multifunctional Discord bot built with Python
+
 ### Flaki can be used for:
 
 **1. Moderation:**
@@ -35,7 +36,7 @@
 
 **6. Markov chain:**
 
-*   Remembers chat messages and generates his messages based on them
+*   Remembers chat messages and generates messages based on them
 
 **7. AI:**
 
@@ -45,6 +46,9 @@
 
 * Regular texts and embeds
 
+**9. People can set their birthday:**
+
+* Bot will send congratulations in chat
 
 ## How to try:
 1. Create a bot in Discord Developer Portal and copy his token
@@ -56,7 +60,7 @@ git clone https://github.com/atomixkl/Flaki
 ```
 5. Download required libraries:
 ```
-discord.py openai python-dotenv
+pip install discord.py openai python-dotenv
 ``` 
 6. Create .env file and paste your bot token and Gemini api key:
 ```
@@ -67,5 +71,13 @@ GMN_KEY="Your Gemini api key"
 ```
 python Flaki.py
 ```
+
+## How to configure bot on your server:
+
+**1. Set your server timezone (needed for birthdays and reminder):**
+
+*   Use /set_timezone and enter your "Continent/City" for example: "Europe/Kyiv"
+
+
 
 (If you don't have any commands, you should reload Discord with Ctrl + R)

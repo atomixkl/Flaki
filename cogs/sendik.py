@@ -11,7 +11,7 @@ class sendik(commands.Cog):
 
     @app_commands.command(name="say", description="Скажіть будь-що від ім'я бота")
     @app_commands.default_permissions(administrator=True)
-    async def say(self, interaction: discord.Interaction, повідомлення: str):
+    async def say(self, interaction: discord.Interaction, повідомлення: app_commands.Range[str, 1, 2000]):
         try:
             await interaction.channel.send(повідомлення)
             embed = discord.Embed(description="✅ Успішно надіслано повідомлення", color=discord.Color.from_str("#3feb45"))
