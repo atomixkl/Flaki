@@ -1,5 +1,6 @@
 import json
 import time
+import discord
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
