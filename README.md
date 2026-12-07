@@ -73,7 +73,7 @@ python Flaki.py
 
 *   Use /set_reports_channel and select channel for moderators only
 
-**2. Set channel where bot will send greetings to new members:**
+**3. Set channel where bot will send greetings to new members:**
 
 *   Use /set_greetings_channel and select channel for moderators only
 
