@@ -38,6 +38,10 @@
 
 * Bot will send congratulations in chat
 
+**6. People can set their birthday:**
+
+* Bot will send congratulations in chat
+
 ## How to try:
 1. Create a bot in Discord Developer Portal and copy its token
 2. In Discord Developer Portal add bot to your server in Installation with administrator permissions
@@ -75,7 +79,11 @@ python Flaki.py
 
 **3. Set channel where bot will send greetings to new members:**
 
-*   Use /set_greetings_channel and select channel for moderators only
+*   Use /set_greetings_channel and select channel
+
+**4. Set channel where bot will send logs:**
+
+*   Use /set_logs_channel and select channel for moderators only
 
 
 ### Future features for bot:

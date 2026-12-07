@@ -7,11 +7,11 @@ class logy(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @app_commands.command(name="set_logs", description="Встановіть канал для лоґів")
+    @app_commands.command(name="set_logs_channel", description="Встановіть канал для лоґів")
     @app_commands.describe(канал="Оберіть канал, куди будуть надходити лоґи")
     @app_commands.guild_only()
     @app_commands.default_permissions(administrator=True)
-    async def set_logs(self, interaction: discord.Interaction, канал: discord.TextChannel):
+    async def set_logs_channel(self, interaction: discord.Interaction, канал: discord.TextChannel):
 
         if not interaction.user.guild_permissions.administrator:
             return await interaction.response.send_message("У вас немає прав, щоб використовувати цю команду", ephemeral=True)
