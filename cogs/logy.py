@@ -19,9 +19,12 @@ class logy(commands.Cog):
         everyonecanal = канал.permissions_for(interaction.guild.default_role)
         if everyonecanal.view_channel:
             return await interaction.response.send_message("Цей канал відкритий для @everyone. Оберіть приватний канал тільки для модераторів", ephemeral=True)
+            
+        if interaction.guild.me:
+            permissions = канал.permissions_for(interaction.guild.me)
 
-        if interaction.guild.me and not канал.permissions_for(interaction.guild.me).send_messages:
-            return await interaction.response.send_message(f"У мене немає прав, аби надсилати повідомлення в {канал.mention}", ephemeral=True)
+        if not permissions.view_channel or not permissions.send_messages:
+            return await interaction.response.send_message(f"У мене немає прав переглядати канал або надсилати повідомлення в {канал.mention}", ephemeral=True)
 
         set_guild_log_channel_id(interaction.guild.id, канал.id)
         
