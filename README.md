@@ -1,4 +1,6 @@
-# Flaki <small> (Discord bot built with Python) </small>
+# Flaki
+
+## Flaki is Discord bot built with Python
 
 ### Flaki can be used for:
 
