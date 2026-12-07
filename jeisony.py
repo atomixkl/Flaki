@@ -106,6 +106,7 @@ def get_guild_warns(guild_id: int) -> dict[str, list[dict]]:
 
 # ------------------------------------------------------------------------------
 
+
 bans_data: dict = load_json(BANSF, {})
 
 
@@ -182,7 +183,7 @@ def get_guild_tempbans(guild_id: int, now_ts: float | None = None) -> dict[str, 
 guilds_data: dict = load_json(GUILDS_CONF_F, {})
 
 
-def _ensure_guild_cfg(guild_id: int) -> dict:
+def ensure_guild_cfg(guild_id: int) -> dict:
     gid = str(guild_id)
     cfg = guilds_data.get(gid)
     if not isinstance(cfg, dict):
@@ -195,17 +196,11 @@ def get_guild_config(guild_id: int) -> dict:
     cfg = guilds_data.get(str(guild_id), {})
     return cfg if isinstance(cfg, dict) else {}
 
-
-def is_valid_timezone(tz_name: str) -> bool:
-    try:
-        ZoneInfo(tz_name)
-        return True
-    except (ZoneInfoNotFoundError, ValueError):
-        return False
+# ------------------------------------------------------------------------------
 
 
 def set_report_channel(guild_id: int, channel_id: int | None) -> None:
-    cfg = _ensure_guild_cfg(guild_id)
+    cfg = ensure_guild_cfg(guild_id)
     if channel_id is None:
         cfg.pop("report_channel_id", None)
     else:
@@ -217,28 +212,14 @@ def get_report_channel(guild_id: int) -> int | None:
     val = get_guild_config(guild_id).get("report_channel_id")
     return int(val) if isinstance(val, int) else None
 
-
-def set_guild_timezone(guild_id: int, timezone: str) -> None:
-    if not is_valid_timezone(timezone):
-        raise ValueError(f"Некоректний часовий пояс: {timezone}")
-
-    cfg = _ensure_guild_cfg(guild_id)
-    cfg["timezone"] = timezone
-    save_json(GUILDS_CONF_F, guilds_data)
-
-
-def get_guild_timezone(guild_id: int) -> str:
-    tz = get_guild_config(guild_id).get("timezone")
-    if isinstance(tz, str) and tz and is_valid_timezone(tz):
-        return tz
-    return DEFAULT_TIMEZONE
+# ------------------------------------------------------------------------------
 
 
 def set_guild_max_warns(guild_id: int, max_warns: int) -> None:
     if isinstance(max_warns, bool) or not isinstance(max_warns, int) or max_warns < 1:
-        raise ValueError("max_warns має бути додатним цілим числом")
+        raise ValueError("Максимальна кількіть варнів має бути додатним цілим числом")
 
-    cfg = _ensure_guild_cfg(guild_id)
+    cfg = ensure_guild_cfg(guild_id)
     cfg["max_warns"] = max_warns
     save_json(GUILDS_CONF_F, guilds_data)
 
@@ -248,3 +229,62 @@ def get_guild_max_warns(guild_id: int) -> int:
     if not isinstance(val, bool) and isinstance(val, int) and val >= 1:
         return val
     return DEFAULT_MAX_WARNS
+
+# ------------------------------------------------------------------------------
+
+
+
+def is_valid_timezone(tz_name: str) -> bool:
+    cleaned = tz_name.strip()
+    if not cleaned:
+        return False
+    try:
+        ZoneInfo(cleaned)
+        return True
+    except (ZoneInfoNotFoundError, ValueError):
+        return False
+
+
+def set_guild_timezone(guild_id: int, timezone: str) -> None:
+    cleaned = timezone.strip()
+    if not is_valid_timezone(cleaned):
+        raise ValueError(f"Некоректний часовий пояс: {timezone}")
+
+    cfg = ensure_guild_cfg(guild_id)
+    cfg["timezone"] = cleaned
+    save_json(GUILDS_CONF_F, guilds_data)
+
+
+def get_guild_timezone(guild_id: int) -> str:
+    tz = get_guild_config(guild_id).get("timezone")
+    if isinstance(tz, str):
+        cleaned = tz.strip()
+        if cleaned and is_valid_timezone(cleaned):
+            return cleaned
+    return DEFAULT_TIMEZONE
+
+# ------------------------------------------------------------------------------
+
+
+def set_guild_log_channel_id(guild_id: int, channel_id: int | None) -> None:
+    cfg = ensure_guild_cfg(guild_id)
+    if channel_id is None:
+        cfg.pop("log_channel_id", None)
+    else:
+        cfg["log_channel_id"] = channel_id
+    save_json(GUILDS_CONF_F, guilds_data)
+
+def get_guild_log_channel_id(guild_id: int) -> int | None:
+    val = get_guild_config(guild_id).get("log_channel_id")
+    return int(val) if not isinstance(val, bool) and isinstance(val, int) else None
+
+def лоґ_канал(guild: discord.Guild | None) -> discord.TextChannel | None:
+    if guild is None:
+        return None
+
+    log_channel_id = get_guild_log_channel_id(guild.id)
+    if not log_channel_id:
+        return None
+
+    channel = guild.get_channel(log_channel_id)
+    return channel if isinstance(channel, discord.TextChannel) else None

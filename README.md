@@ -1,4 +1,4 @@
-# Flaki — multifunctional Discord bot built with Python
+# Flaki <small> (Discord bot built with Python) </small>
 
 ### Flaki can be used for:
 
@@ -18,41 +18,27 @@
 
 **2. Fun:**
 
-*   2.1 People can interact with each other with commands 
+*   Flip the coin, choosing random number
 
-*   2.2 Flip the coin, chosing random number
+**3. Interactions:**
 
-**3. Counting game:**
+*   People can interact with each other with commands 
 
-*   You can add a counting game to make server more interesting
-
-**4. Levels:**
-
-*   Have good leveling system for slow progression
-
-**5. Reminder:**
-
-*   You can make bot send your message at any time of day you want
-
-**6. Markov chain:**
-
-*   Remembers chat messages and generates messages based on them
-
-**7. AI:**
+**4. AI:**
 
 * You can ask anything AI with its own personality
 
-**8. Send messages as the bot:**
+**5. Send messages as the bot:**
 
 * Regular texts and embeds
 
-**9. People can set their birthday:**
+**6. People can set their birthday:**
 
 * Bot will send congratulations in chat
 
 ## How to try:
-1. Create a bot in Discord Developer Portal and copy his token
-2. In Discord Developer Portal add bot to your server in Installation with administrator permission
+1. Create a bot in Discord Developer Portal and copy its token
+2. In Discord Developer Portal add bot to your server in Installation with administrator permissions
 3. Go to https://aistudio.google.com/api-keys and create api key
 4. Git clone project:
 ```
@@ -72,18 +58,31 @@ GMN_KEY="Your Gemini api key"
 python Flaki.py
 ```
 
+(If you don't have any commands, you should reload Discord with Ctrl + R)
+
+
 ## How to configure bot on your server:
 
-**1. Set your server timezone (needed for birthdays and reminder):**
+**1. Set your server timezone (needed for birthdays):**
 
-*   Use /set_timezone and enter your "Continent/City" for example: "Europe/Kyiv"
+*   Use /set_timezone and enter your "Continent/Capital" for example: "Europe/Kyiv"
 
 **2. Set channel for reports from members:**
 
 *   Use /set_reports_channel and select channel for moderators only
 
+**2. Set channel where bot will send greetings to new members:**
+
+*   Use /set_greetings_channel and select channel for moderators only
+
+
+### Future features for bot:
+
+**1. Counting game**
+
+**2. Leveling system**
+
+**3. Reminders**
 
 
 
-
-(If you don't have any commands, you should reload Discord with Ctrl + R)

@@ -64,7 +64,7 @@ class vzajemodiji(commands.Cog):
         "https://cdn.discordapp.com/attachments/1447644388590092462/1455229605937156116/TlkNJDU.gif",
         "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/a4/6d/nH7q41KIrvdkMl0Y9ZOk.gif",
         "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/51/1d/Dfvpu8dfu7pCnJ.gif"
-        "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/6f/38/TwsfTSjrvDHltPFe.gif",
+        "https://cdn.discordapp.com/attachments/1335157147130003532/1578844352288129044/TwsfTSjrvDHltPFe.gif",
         "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/d7/59/1JDj9Gxaj0E1JdweHPR.gif",
         "https://cdn.discordapp.com/attachments/1393267430876512266/1571593199154368692/tokyo-mew-mew-anime-cat-pat.gif"
 

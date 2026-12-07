@@ -4,8 +4,7 @@ import datetime
 import time
 from discord.ext import commands, tasks
 from discord import app_commands
-from jeisony import get_guild_max_warns, add_warn, clear_warns, get_user_warns, get_guild_warns, add_tempban, remove_tempban, get_due_tempbans, get_guild_tempbans
-
+from jeisony import get_guild_max_warns, add_warn, clear_warns, get_user_warns, get_guild_warns, add_tempban, remove_tempban, get_due_tempbans, get_guild_tempbans, лоґ_канал
 
 
 class storinky(discord.ui.View):
@@ -17,14 +16,14 @@ class storinky(discord.ui.View):
 
     def plusembed(self):
         return discord.Embed(title=self.title, description=self.pages[self.index],
-        color=discord.Color.from_str("#3feb45")).set_footer(text=f"Сторінка {self.index + 1}/{len(self.pages)}")
+        color=discord.Color.from_str("#3feb45")).set_footer(text=f"Сторінка {self.index + 1} з {len(self.pages)}")
 
-    @discord.ui.button(label="⬅️", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(label="◀", style=discord.ButtonStyle.secondary)
     async def nazad(self, interaction: discord.Interaction, button: discord.ui.Button):
         self.index = (self.index - 1) % len(self.pages)
         await interaction.response.edit_message(embed=self.plusembed(), view=self)
 
-    @discord.ui.button(label="➡️", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(label="▶", style=discord.ButtonStyle.secondary)
     async def vpered(self, interaction: discord.Interaction, button: discord.ui.Button):
         self.index = (self.index + 1) % len(self.pages)
         await interaction.response.edit_message(embed=self.plusembed(), view=self)
@@ -38,7 +37,6 @@ class moderacija(commands.Cog):
 
     async def cog_unload(self):
         self.tempban_watcher.cancel()
-
 
 
     @tasks.loop(seconds=30)
@@ -55,7 +53,6 @@ class moderacija(commands.Cog):
             except (discord.Forbidden, discord.HTTPException):
                 continue    
             remove_tempban(guild_id, user_id)
-
 
 
     @tempban_watcher.before_loop
@@ -103,6 +100,22 @@ class moderacija(commands.Cog):
         except discord.HTTPException:
             return await interaction.response.send_message("Не вдалося забанити користувача", ephemeral=True)
         
+        lcanal = лоґ_канал(interaction.guild)
+        if lcanal:
+
+            if len(причина) > 1024:
+                причина = причина[:1021] + "..."
+
+            lembed = discord.Embed(title="Бан", description=f"Успішно забанено <@{користувач.id}>", color=discord.Color.from_str("#ed3326"))
+            lembed.add_field(name="Модератор", value=interaction.user.mention, inline=True)
+            lembed.add_field(name="Причина", value=причина, inline=False)
+            lembed.set_thumbnail(url=користувач.display_avatar.url)
+
+            try:
+                await lcanal.send(embed=lembed)
+            except discord.Forbidden:
+                pass
+        
         embed = discord.Embed(description=f"🔨 {користувач.mention} були забанені", color=discord.Color.from_str("#ed3326"))
         await interaction.response.send_message(embed=embed, ephemeral=приховано)
 
@@ -125,7 +138,7 @@ class moderacija(commands.Cog):
             await interaction.guild.unban(usrid, reason=f"Зняв {interaction.user} (ID: {interaction.user.id})")
 
         except ValueError:
-            return await interaction.response.send_message("Не правильно введений ID (повинні бути тільки цифри)", ephemeral=True)
+            return await interaction.response.send_message("Неправильно введений ID (повинні бути тільки цифри)", ephemeral=True)
         except discord.NotFound:
             return await interaction.response.send_message("Користувача немає в бані на цьому сервері", ephemeral=True)
         except discord.Forbidden:
@@ -135,7 +148,7 @@ class moderacija(commands.Cog):
 
         remove_tempban(interaction.guild.id, usrid.id)
 
-        embed = discord.Embed(description=f"✅ Успішно знято бан з <@{id_користувача}>", color=discord.Color.from_str("#3feb45"))
+        embed = discord.Embed(description=f"✅ Успішно знято бан з <@{usrid.id}>", color=discord.Color.from_str("#3feb45"))
         await interaction.response.send_message(embed=embed, ephemeral=приховано)
 
 
@@ -212,6 +225,23 @@ class moderacija(commands.Cog):
         add_tempban(guild_id=interaction.guild.id, user_id=користувач.id, expires_at=expires_at, reason=причина, moderator_id=interaction.user.id,
         user_name=користувач.name, moderator_name=interaction.user.name)
 
+        lcanal = лоґ_канал(interaction.guild)
+        if lcanal:
+
+            if len(причина) > 1024:
+                причина = причина[:1021] + "..."
+
+            lembed = discord.Embed(title="Тимчасовий бан", description=f"Успішно тимчасово забанено <@{користувач.id}>", color=discord.Color.from_str("#ed3326"))
+            lembed.add_field(name="Модератор", value=interaction.user.mention, inline=True)
+            lembed.add_field(name="Закінчиться через", value=f"<t:{int(expires_at)}:R>", inline=True)
+            lembed.add_field(name="Причина", value=причина, inline=False)
+            lembed.set_thumbnail(url=користувач.display_avatar.url)
+
+            try:
+                await lcanal.send(embed=lembed)
+            except discord.Forbidden:
+                pass
+
         embed = discord.Embed(description=f"🔨 {користувач.mention} отримали тимчасовий бан", color=discord.Color.from_str("#ed3326"))
         await interaction.response.send_message(embed=embed, ephemeral=приховано)
 
@@ -231,39 +261,42 @@ class moderacija(commands.Cog):
 
         рядки = []
         for idx, (uid_str, entries) in enumerate(active_bans.items(), start=1):
+            try:
+                expires_ts = int(float(entries.get("expires_at", 0)))
+            except ValueError:
+                expires_ts = 0
+            except TypeError:
+                expires_ts = 0
 
-            expires_ts = int(float(entries.get("expires_at", 0)))
             reason = entries.get("reason") or "Не вказана"
 
-            user_name = entries.get("user_name")
-
-            if user_name:
-                user_label = f"<@{uid_str}> (`{uid_str}` — {user_name})"
+            if uid_str:
+                user_khto = f"<@{uid_str}> ({uid_str})"
             else:
-                user_label = f"<@{uid_str}> (`{uid_str}`)"
+                user_khto = entries.get("user_name") or "Невідомо"
+
 
             mod_id = entries.get("moderator_id")
-            mod_name = entries.get("moderator_name")
 
-            if mod_id and mod_name:
-                mod_label = f"<@{mod_id}> (`{mod_id}` — {mod_name})"
-            elif mod_id:
-                mod_label = f"{mod_id}"
-            elif mod_name:
-                mod_label = f"{mod_name}"
+            if mod_id:
+                mod_khto = f"<@{mod_id}> ({mod_id})"
             else:
-                mod_label = "Невідомий"
+                mod_khto = entries.get("moderator_name") or "Невідомо"
+
+            закінчується = f"<t:{expires_ts}:f>" if expires_ts > 0 else "Невідомо" 
 
             рядки.append(
-                f"**{idx}.** {user_label}\n"
-                f"Закінчується: <t:{expires_ts}:f>\n"
+                f"**{idx}.** {user_khto}\n"
+                f"Закінчується: {закінчується}\n"
                 f"Причина: {reason}\n"
-                f"Модератор: {mod_label}")
+                f"Модератор: {mod_khto}")
                 
         try:
             pages = ["\n\n".join(рядки[i:i + 5]) for i in range(0, len(рядки), 5)]
             view = storinky(pages, f"Активні тимчасові бани на сервері ({len(active_bans)})")
+
             await interaction.response.send_message(embed=view.plusembed(), view=view, ephemeral=True)
+
         except discord.HTTPException:
             if not interaction.response.is_done():
                 return await interaction.response.send_message("Щось пішло не так", ephemeral=True)
@@ -314,7 +347,8 @@ class moderacija(commands.Cog):
         if seconds > 28 * 86400:
             return await interaction.response.send_message("Таймаут не може перевищувати 28 днів", ephemeral=True)
 
-        тривалість = datetime.timedelta(seconds=seconds)
+        тривалість = datetime.timedelta(seconds=seconds)    
+        expires_at = time.time() + seconds
 
         try:
             await людина.timeout(тривалість, reason=f"Видав {interaction.user} (ID: {interaction.user.id}) за {причина}"[:512])
@@ -324,6 +358,23 @@ class moderacija(commands.Cog):
             return await interaction.response.send_message("Недостатньо прав, щоб видати таймаут", ephemeral=True)
         except discord.HTTPException:
             return await interaction.response.send_message("Не вдалося видати таймаут", ephemeral=True)
+        
+        lcanal = лоґ_канал(interaction.guild)
+        if lcanal:
+
+            if len(причина) > 1024:
+                причина = причина[:1021] + "..."
+
+            lembed = discord.Embed(title="Таймаут", description=f"Успішно видано таймаут для <@{користувач.id}>", color=discord.Color.from_str("#eb8a3f"))
+            lembed.add_field(name="Модератор", value=interaction.user.mention, inline=True)
+            lembed.add_field(name="Закінчиться через", value=f"<t:{int(expires_at)}:R>", inline=True)
+            lembed.add_field(name="Причина", value=причина, inline=False)
+            lembed.set_thumbnail(url=користувач.display_avatar.url)
+
+            try:
+                await lcanal.send(embed=lembed)
+            except discord.Forbidden:
+                pass
 
 
 
@@ -404,8 +455,27 @@ class moderacija(commands.Cog):
             await interaction.guild.kick(користувач, reason=f"Видав {interaction.user} (ID: {interaction.user.id}) за {причина}"[:512])
             embed = discord.Embed(description=f"💨 {користувач.mention} були викинуті зі серверу", color=discord.Color.from_str("#ed3326"))
             await interaction.response.send_message(embed=embed, ephemeral=приховано)
+
+        except discord.Forbidden:
+            return await interaction.response.send_message("Недостатньо прав, щоб викинути користувача", ephemeral=True)
         except discord.HTTPException:
             return await interaction.response.send_message("Не вдалося викинути користувача", ephemeral=True)
+        
+        lcanal = лоґ_канал(interaction.guild)
+        if lcanal:
+
+            if len(причина) > 1024:
+                причина = причина[:1021] + "..."
+
+            lembed = discord.Embed(title="Кік", description=f"Успішно викинуто <@{користувач.id}>", color=discord.Color.from_str("#ed3326"))
+            lembed.add_field(name="Модератор", value=interaction.user.mention, inline=True)
+            lembed.add_field(name="Причина", value=причина, inline=False)
+            lembed.set_thumbnail(url=користувач.display_avatar.url)
+
+            try:
+                await lcanal.send(embed=lembed)
+            except discord.Forbidden:
+                pass
 
 
 
@@ -415,16 +485,44 @@ class moderacija(commands.Cog):
     @app_commands.default_permissions(administrator=True)
     async def purge(self, interaction: discord.Interaction, кількість_повідомлень: int, приховано: bool = False):
 
+        await interaction.response.defer(ephemeral=True)
+
         if not interaction.user.guild_permissions.administrator:
-            return await interaction.response.send_message("Ви не маєте прав, щоб масово видаляти повідомлення", ephemeral=True)
+            return await interaction.followup.send("Ви не маєте прав, щоб масово видаляти повідомлення", ephemeral=True)
 
         if not interaction.guild.me.guild_permissions.manage_messages:
-            return await interaction.response.send_message("У мене недостатньо прав, щоб масово видаляти повідомлення", ephemeral=True)     
+            return await interaction.followup.send("У мене недостатньо прав, щоб масово видаляти повідомлення", ephemeral=True)
+
+        if кількість_повідомлень < 1 or кількість_повідомлень > 100:
+            return await interaction.followup.send("За раз можна видалити від 1 до 100 повідомлень", ephemeral=True)     
 
         canal = interaction.channel
 
         if canal is None or not hasattr(canal, "purge"):
-            return await interaction.response.send_message("На цьому каналі неможливо видаляти повідомлення", ephemeral=True)     
+            return await interaction.followup.send("На цьому каналі неможливо видаляти повідомлення", ephemeral=True) 
+        
+        try:
+            видалено = await canal.purge(limit=кількість_повідомлень)
+        except discord.Forbidden:
+            return await interaction.followup.send("Недостатньо прав, щоб видалити повідомлення в цьому каналі", ephemeral=True)
+        except discord.HTTPException:
+            return await interaction.followup.send("Не вдалося видалити повідомлення", ephemeral=True)
+
+        embed = discord.Embed(description=f"🧹 Успішно видалено повідомлень: {len(видалено)}", color=discord.Color.from_str("#3feb45"))
+        await interaction.followup.send(embed=embed, ephemeral=приховано)
+
+        
+        lcanal = лоґ_канал(interaction.guild)
+        if lcanal:
+
+            lembed = discord.Embed(title="Масове видалення", description=f"Успішно масово видалено {len(видалено)} повідомлень в {canal.mention}",
+            color=discord.Color.from_str("#3feb45"))
+            lembed.add_field(name="Модератор", value=interaction.user.mention, inline=True)
+
+            try:
+                await lcanal.send(embed=lembed)
+            except discord.Forbidden:
+                pass   
 
 
 
@@ -557,33 +655,30 @@ class moderacija(commands.Cog):
             останній = entries[-1]
             остання_причина = останній.get("reason") or "Не вказана"
 
-            user_name = останній.get("user_name")
-            if user_name:
-                user_label = f"<@{uid_str}> (`{uid_str}` — {user_name})"
+
+            if uid_str:
+                user_khto = f"<@{uid_str}> ({uid_str})"
             else:
-                user_label = f"<@{uid_str}> (`{uid_str}`)"
+                user_khto = останній.get("user_name") or "Невідомо"
 
 
             mod_id = останній.get("moderator_id")
-            mod_name = останній.get("moderator_name")
 
-            if mod_id and mod_name:
-                mod_label = f"<@{mod_id}> (`{mod_id}` — {mod_name})"
-            elif mod_id:
-                mod_label = f"{mod_id}"
-            elif mod_name:
-                mod_label = f"{mod_name}"
+            if mod_id:
+                mod_khto = f"<@{mod_id}> ({mod_id})"
             else:
-                mod_label = "Невідомий"
+                mod_khto = останній.get("moderator_name") or "Невідомо"
 
-            рядки.append(f"**{idx}.** {user_label} — **{кількість}/{max_warns}**\n"
+            рядки.append(f"**{idx}.** {user_khto} — **{кількість}/{max_warns}**\n"
                 f"Остання причина: {остання_причина}\n"
-                f"Модератор: {mod_label}")
+                f"Модератор: {mod_khto}")
 
         try:
             pages = ["\n\n".join(рядки[i:i + 5]) for i in range(0, len(рядки), 5)]
             view = storinky(pages, f"Активні варни на сервері ({len(guild_warns)})")
+
             await interaction.response.send_message(embed=view.plusembed(), view=view, ephemeral=True)
+
         except discord.HTTPException:
             if not interaction.response.is_done():
                 return await interaction.response.send_message("Щось пішло не так", ephemeral=True)

@@ -12,7 +12,7 @@ class randomik(commands.Cog):
     async def coin(self, interaction: discord.Interaction, приховано: bool = False):
         ls = ["Випав тризуб!", "Випало число!"]
         rls = random.choice(ls)
-        embed = discord.Embed(title=rls, description="-# 🪙 Підкидання монетки", color=discord.Color.from_str("#ffe433"))
+        embed = discord.Embed(title=rls, color=discord.Color.from_str("#ffe433")).set_footer(text="🪙 Підкидання монетки")
         await interaction.response.send_message(embed=embed, ephemeral=приховано)
 
 
@@ -25,7 +25,7 @@ class randomik(commands.Cog):
                 return await interaction.response.send_message("Початкове число повинно бути менше за кінцеве", ephemeral=True)
 
             rnum = random.randint(від, до)
-            embed = discord.Embed(title=f"Випало число: {rnum}!", description="-# ♾️ Обирання рандомного числа", color=discord.Color.from_str("#a81ced"))
+            embed = discord.Embed(title=f"Випало число: {rnum}!", color=discord.Color.from_str("#a81ced")).set_footer(text="♾️ Обирання рандомного числа")
             await interaction.response.send_message(embed=embed, ephemeral=приховано)
         except Exception:
             return await interaction.response.send_message("Щось пішло не так", ephemeral=True)

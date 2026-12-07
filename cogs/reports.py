@@ -15,16 +15,13 @@ class reports(commands.Cog):
 
         if not interaction.user.guild_permissions.administrator:
             return await interaction.response.send_message("У вас немає прав, щоб використовувати цю команду", ephemeral=True)
-        
-        if not isinstance(канал, discord.TextChannel):
-            return await interaction.response.send_message("Канал повинен бути текстовим", ephemeral=True)
 
         everyonecanal = канал.permissions_for(interaction.guild.default_role)
         if everyonecanal.view_channel:
             return await interaction.response.send_message("Цей канал відкритий для @everyone. Оберіть приватний канал тільки для модераторів", ephemeral=True)
 
         set_report_channel(interaction.guild.id, канал.id)
-        await interaction.response.send_message(f"Успішно встановлено канал для репортів: {канал.mention}", ephemeral=True)
+        await interaction.response.send_message(f"✅ Успішно встановлено канал для репортів: {канал.mention}", ephemeral=True)
 
 
 
