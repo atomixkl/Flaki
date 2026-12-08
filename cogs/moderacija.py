@@ -4,8 +4,8 @@ import datetime
 import time
 from discord.ext import commands, tasks
 from discord import app_commands
-from jeisony import get_guild_max_warns, add_warn, clear_warns, get_user_warns, get_guild_warns, add_tempban, remove_tempban, get_due_tempbans, get_guild_tempbans, лоґ_канал
-
+from jeisony import get_guild_max_warns, add_warn, clear_warns, get_user_warns, get_guild_warns, add_tempban, remove_tempban, get_due_tempbans
+from jeisony import get_guild_tempbans, лоґ_канал
 
 class storinky(discord.ui.View):
     def __init__(self, pages: list[str], title):

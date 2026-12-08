@@ -7,7 +7,6 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 DATA_DIR = Path("data")
 
 WARNSF = "warns.json"
-DEFAULT_MAX_WARNS = 3
 
 BANSF = "bans.json"
 
