@@ -1,7 +1,7 @@
 import discord
 from discord.ext import commands
 from discord import app_commands
-from jeisony import set_guild_log_channel_id, get_guild_log_channel_id, лоґ_канал    
+from jeisony import set_guild_log_channel_id, get_guild_log_channel_id
 
 class logy(commands.Cog):
     def __init__(self, bot):
@@ -23,18 +23,20 @@ class logy(commands.Cog):
         if interaction.guild.me:
             permissions = канал.permissions_for(interaction.guild.me)
 
-            if not permissions.view_channel or not permissions.send_messages:
-                return await interaction.response.send_message(f"У мене немає прав переглядати канал або надсилати повідомлення в {канал.mention}", ephemeral=True)
+        if not permissions.view_channel or not permissions.send_messages:
+            return await interaction.response.send_message(f"У мене немає прав переглядати канал або надсилати повідомлення в {канал.mention}", ephemeral=True)
 
         set_guild_log_channel_id(interaction.guild.id, канал.id)
         
-        try:
-            lcanal = лоґ_канал(interaction.guild)
-            if lcanal:
-                embed = discord.Embed(description=f"Було змінено канал для лоґів на {lcanal.mention}", color=discord.Color.from_str("#344feb"))
+        log_canal = get_guild_log_channel_id(interaction.guild.id)
+        lcanal = interaction.guild.get_channel(log_canal) if log_canal else None
+
+        if isinstance(lcanal, discord.TextChannel):
+            embed = discord.Embed(description=f"Було змінено канал для лоґів на {lcanal.mention}", color=discord.Color.from_str("#344feb"))
+            try:
                 await lcanal.send(embed=embed)
-        except discord.Forbidden:
-                pass
+            except discord.Forbidden:
+                return await interaction.response.send_message(f"У мене не достатньо прав, аби надсилати", ephemeral=True)
                 
         await interaction.response.send_message(f"✅ Успішно встановлено канал для лоґів: {канал.mention}", ephemeral=True)
 

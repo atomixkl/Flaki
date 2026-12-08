@@ -25,15 +25,6 @@ class timezone(commands.Cog):
         
         час = datetime.now(ZoneInfo(чистийчп)).strftime("%H:%M")
         set_guild_timezone(interaction.guild.id, чистийчп)
-
-        try:
-            lcanal = лоґ_канал(interaction.guild)
-            if lcanal:
-                embed = discord.Embed(description=f"Було змінено часовий пояс на {чистийчп}", color=discord.Color.from_str("#344feb"))
-                await lcanal.send(embed=embed)
-        except discord.Forbidden:
-                pass
-
         await interaction.response.send_message(f"Успішно змінено часовий пояс: {чистийчп}. Зараз {час}", ephemeral=True)
 
     

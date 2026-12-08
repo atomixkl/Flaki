@@ -19,8 +19,8 @@ class reports(commands.Cog):
         if interaction.guild.me:
             permissions = канал.permissions_for(interaction.guild.me)
 
-            if not permissions.view_channel or not permissions.send_messages:
-                return await interaction.response.send_message(f"У мене немає прав переглядати канал або надсилати повідомлення в {канал.mention}", ephemeral=True)
+        if not permissions.view_channel or not permissions.send_messages:
+            return await interaction.response.send_message(f"У мене немає прав переглядати канал або надсилати повідомлення в {канал.mention}", ephemeral=True)
 
         everyonecanal = канал.permissions_for(interaction.guild.default_role)
         if everyonecanal.view_channel:
@@ -48,7 +48,7 @@ class reports(commands.Cog):
 
         canal_id = get_report_channel(interaction.guild.id)
         if canal_id is None:
-            return await interaction.followup.send("""На цьому сервері не налаштований канал для репортів. Адміністратор може налаштувати за допомогою /set_reports_channel.""", ephemeral=True)
+            return await interaction.followup.send("""На цьому сервері не налаштований канал для репортів. Адміністратор може налаштувати за допомогою /set_report_channel.""", ephemeral=True)
         
         report_canal = interaction.guild.get_channel(canal_id)
         if not isinstance(report_canal, discord.TextChannel):

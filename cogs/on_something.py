@@ -3,50 +3,30 @@ import asyncio
 import datetime
 from discord.ext import commands
 from discord import app_commands
-from jeisony import лоґ_канал, set_greetings_channel, get_greetings_channel_id, канал_привітань
+from jeisony import лоґ_канал
 
 class na_shos(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @app_commands.command(name="set_greetings_channel", description="Встановіть канал для привітань")
-    @app_commands.describe(канал="Оберіть текстовий канал привітань")
+    @app_commands.command(name="set_greetings_channel", description="Налаштуйте канали івентів")
     @app_commands.guild_only()
     @app_commands.default_permissions(administrator=True)
-    async def set_greetings_channel(self, interaction: discord.Interaction, канал: discord.TextChannel):
+    async def set_greetings_channel(self, interaction: discord.Interaction):
 
         if not interaction.user.guild_permissions.administrator:
             return await interaction.response.send_message("Ви немаєте прав, щоб застосовувати цю команду", ephemeral=True)
 
-        if interaction.guild.me:
-            permissions = канал.permissions_for(interaction.guild.me)
-
-            if not permissions.view_channel or not permissions.send_messages:
-                return await interaction.response.send_message(f"У мене немає прав переглядати канал або надсилати повідомлення в {канал.mention}", ephemeral=True)
-        
-        set_greetings_channel(interaction.guild.id, канал.id)
-
-        try:
-            lcanal = лоґ_канал(interaction.guild)
-            if lcanal:
-                embed = discord.Embed(description=f"Було змінено канал для привітань на {канал.mention}", color=discord.Color.from_str("#344feb"))
-                await lcanal.send(embed=embed)
-        except discord.Forbidden:
-                pass
-
-        await interaction.response.send_message(f"✅ Успішно встановлено канал для привітань: {канал.mention}", ephemeral=True)
+        await interaction.response.send_message("Готово", ephemeral=True)
 
 
     @commands.Cog.listener()
-    async def on_member_join(self, користувач: discord.Member):
+    async def on_member_join(self, member: discord.Member):
         await asyncio.sleep(30)
 
-        canal = канал_привітань(користувач.guild)
+        canal = member.guild.system_channel
         if canal:
-            try:
-                await canal.send(f"Вітаємо {користувач.mention} на сервері! :3")
-            except (discord.Forbidden, discord.NotFound):
-                pass
+            await canal.send(f"Вітаємо {member.mention} на сервері! :3")
 
 
     @commands.Cog.listener()
