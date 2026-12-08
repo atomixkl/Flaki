@@ -85,9 +85,7 @@ class vzajemodiji(commands.Cog):
         gifky = [
         "https://cdn.discordapp.com/attachments/1393267430876512266/1571593228766023761/a6e2562a699988c1.gif",
         "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/40/91/pfS7SfsHvg4s.gif",
-        "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/25/4f/XTipzxtbQ0pOI.gif",
-        "https://cdn.discordapp.com/attachments/1305201540973199412/1571595564552945834/GmQNeBZ4hK6X.gif"
-
+        "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/25/4f/XTipzxtbQ0pOI.gif"
 
         ]
 
