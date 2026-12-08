@@ -32,7 +32,7 @@ class logy(commands.Cog):
         lcanal = interaction.guild.get_channel(log_canal) if log_canal else None
 
         if isinstance(lcanal, discord.TextChannel):
-            embed = discord.Embed(description=f"Було змінено канал для лоґів на {lcanal.mention}", color=discord.Color.from_str("#3471eb"))
+            embed = discord.Embed(description=f"Було змінено канал для лоґів на {lcanal.mention}", color=discord.Color.from_str("#344feb"))
             try:
                 await lcanal.send(embed=embed)
             except discord.Forbidden:

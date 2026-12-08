@@ -65,7 +65,7 @@ class moderacija(commands.Cog):
     @app_commands.describe(користувач="Кого банити", причина="Вкажіть через що бан", приховано="Можете застосувати команду приватно")
     @app_commands.guild_only()
     @app_commands.default_permissions(ban_members=True)
-    async def ban(self, interaction: discord.Interaction, користувач: discord.User, причина: str, приховано: bool = False):
+    async def ban(self, interaction: discord.Interaction, користувач: discord.User, причина: str | None = None, приховано: bool = False):
 
         if not interaction.user.guild_permissions.ban_members:
             return await interaction.response.send_message("Ви не маєте прав, щоб забанити цього користувача", ephemeral=True)
@@ -89,7 +89,8 @@ class moderacija(commands.Cog):
         
             if людина.top_role >= interaction.guild.me.top_role:
                 return await interaction.response.send_message("Я не можу забанити цю людину, бо її роль на рівні моєї або вища", ephemeral=True)  
-    
+
+        причина = причина or "Не вказано"
         try:
             await interaction.guild.ban(користувач, reason=f"Видав {interaction.user} (ID: {interaction.user.id}) за {причина}"[:512])
 
@@ -106,10 +107,14 @@ class moderacija(commands.Cog):
             if len(причина) > 1024:
                 причина = причина[:1021] + "..."
 
-            lembed = discord.Embed(title="Бан", description=f"Успішно забанено <@{користувач.id}>", color=discord.Color.from_str("#ed3326"))
+            час_футер = datetime.datetime.now(datetime.timezone.utc)    
+
+            lembed = discord.Embed(title=f"{користувач} отримали бан", color=discord.Color.from_str("#ed3326"), timestamp=час_футер)
+            lembed.add_field(name="Користувач", value=f"<@{користувач.id}>", inline=True)
             lembed.add_field(name="Модератор", value=interaction.user.mention, inline=True)
             lembed.add_field(name="Причина", value=причина, inline=False)
             lembed.set_thumbnail(url=користувач.display_avatar.url)
+            lembed.set_footer(text=f"{interaction.guild.name}")
 
             try:
                 await lcanal.send(embed=lembed)
@@ -174,7 +179,7 @@ class moderacija(commands.Cog):
     @app_commands.describe(користувач="Кого банити", час="На скільки тимчасово забанити", причина="Вкажіть через що бан", приховано="Можете застосувати команду приватно")
     @app_commands.guild_only()
     @app_commands.default_permissions(ban_members=True)
-    async def tempban(self, interaction: discord.Interaction, користувач: discord.User, час: str, причина: str, приховано: bool = False):
+    async def tempban(self, interaction: discord.Interaction, користувач: discord.User, час: str, причина: str | None = None, приховано: bool = False):
 
         if not interaction.user.guild_permissions.ban_members:
             return await interaction.response.send_message("Ви не маєте прав, щоб забанити цього користувача", ephemeral=True)
@@ -230,12 +235,17 @@ class moderacija(commands.Cog):
 
             if len(причина) > 1024:
                 причина = причина[:1021] + "..."
+            
+            час_футер = datetime.datetime.now(datetime.timezone.utc)    
 
-            lembed = discord.Embed(title="Тимчасовий бан", description=f"Успішно тимчасово забанено <@{користувач.id}>", color=discord.Color.from_str("#ed3326"))
+            lembed = discord.Embed(title=f"{користувач} отримали тимчасовий бан", color=discord.Color.from_str("#ed3326"), timestamp=час_футер)
+            lembed.add_field(name="Користувач", value=f"<@{користувач.id}>", inline=True)
             lembed.add_field(name="Модератор", value=interaction.user.mention, inline=True)
-            lembed.add_field(name="Закінчиться через", value=f"<t:{int(expires_at)}:R>", inline=True)
+            lembed.add_field(name="Закінчується", value=f"<t:{int(expires_at)}:R>", inline=True)
             lembed.add_field(name="Причина", value=причина, inline=False)
             lembed.set_thumbnail(url=користувач.display_avatar.url)
+            lembed.set_footer(text=f"{interaction.guild.name}")
+
 
             try:
                 await lcanal.send(embed=lembed)
@@ -307,7 +317,7 @@ class moderacija(commands.Cog):
     @app_commands.describe(користувач="Кому дати таймаут", час="На скільки таймаут", причина="Вкажіть через що таймаут", приховано="Можете застосувати команду приватно")
     @app_commands.guild_only()
     @app_commands.default_permissions(moderate_members=True)
-    async def timeout(self, interaction: discord.Interaction, користувач: discord.User, час: str, причина: str, приховано: bool = False):
+    async def timeout(self, interaction: discord.Interaction, користувач: discord.User, час: str, причина: str | None = None, приховано: bool = False):
 
         if not interaction.user.guild_permissions.moderate_members:
             return await interaction.response.send_message("Ви не маєте прав, щоб видати таймаут цьому користувачу", ephemeral=True)
@@ -349,6 +359,7 @@ class moderacija(commands.Cog):
 
         тривалість = datetime.timedelta(seconds=seconds)    
         expires_at = time.time() + seconds
+        причина = причина or "Не вказано"
 
         try:
             await людина.timeout(тривалість, reason=f"Видав {interaction.user} (ID: {interaction.user.id}) за {причина}"[:512])
@@ -365,11 +376,16 @@ class moderacija(commands.Cog):
             if len(причина) > 1024:
                 причина = причина[:1021] + "..."
 
-            lembed = discord.Embed(title="Таймаут", description=f"Успішно видано таймаут для <@{користувач.id}>", color=discord.Color.from_str("#eb8a3f"))
+            час_футер = datetime.datetime.now(datetime.timezone.utc)    
+
+            lembed = discord.Embed(title=f"{користувач} отримали таймаут", color=discord.Color.from_str("#eb8a3f"), timestamp=час_футер)
+            lembed.add_field(name="Користувач", value=f"<@{користувач.id}>", inline=True)
             lembed.add_field(name="Модератор", value=interaction.user.mention, inline=True)
-            lembed.add_field(name="Закінчиться через", value=f"<t:{int(expires_at)}:R>", inline=True)
+            lembed.add_field(name="Закінчується", value=f"<t:{int(expires_at)}:R>", inline=True)
             lembed.add_field(name="Причина", value=причина, inline=False)
             lembed.set_thumbnail(url=користувач.display_avatar.url)
+            lembed.set_footer(text=f"{interaction.guild.name}")
+
 
             try:
                 await lcanal.send(embed=lembed)
@@ -423,7 +439,7 @@ class moderacija(commands.Cog):
     @app_commands.describe(користувач="Кого викинути зі сервера", причина="Вкажіть через що кік", приховано="Можете застосувати команду приватно")
     @app_commands.guild_only()
     @app_commands.default_permissions(kick_members=True)
-    async def kick(self, interaction: discord.Interaction, користувач: discord.User, причина: str, приховано: bool = False):
+    async def kick(self, interaction: discord.Interaction, користувач: discord.User, причина: str | None = None, приховано: bool = False):
 
         if not interaction.user.guild_permissions.kick_members:
             return await interaction.response.send_message("Ви не маєте прав, щоб викинути цю людину", ephemeral=True)
@@ -451,6 +467,8 @@ class moderacija(commands.Cog):
         if людина.id == interaction.guild.owner_id or людина.guild_permissions.administrator:
             return await interaction.response.send_message("Я не можу викинути власника чи адміністратора сервера", ephemeral=True)
 
+        причина = причина or "Не вказано"
+        
         try:
             await interaction.guild.kick(користувач, reason=f"Видав {interaction.user} (ID: {interaction.user.id}) за {причина}"[:512])
             embed = discord.Embed(description=f"💨 {користувач.mention} були викинуті зі серверу", color=discord.Color.from_str("#ed3326"))
@@ -467,10 +485,15 @@ class moderacija(commands.Cog):
             if len(причина) > 1024:
                 причина = причина[:1021] + "..."
 
-            lembed = discord.Embed(title="Кік", description=f"Успішно викинуто <@{користувач.id}>", color=discord.Color.from_str("#ed3326"))
+            час_футер = datetime.datetime.now(datetime.timezone.utc)    
+
+            lembed = discord.Embed(title=f"{користувач} були викинуті зі серверу", color=discord.Color.from_str("#ed3326"), timestamp=час_футер)
+            lembed.add_field(name="Користувач", value=f"<@{користувач.id}>", inline=True)
             lembed.add_field(name="Модератор", value=interaction.user.mention, inline=True)
             lembed.add_field(name="Причина", value=причина, inline=False)
             lembed.set_thumbnail(url=користувач.display_avatar.url)
+            lembed.set_footer(text=f"{interaction.guild.name}")
+
 
             try:
                 await lcanal.send(embed=lembed)
@@ -508,16 +531,19 @@ class moderacija(commands.Cog):
         except discord.HTTPException:
             return await interaction.followup.send("Не вдалося видалити повідомлення", ephemeral=True)
 
-        embed = discord.Embed(description=f"🧹 Успішно видалено повідомлень: {len(видалено)}", color=discord.Color.from_str("#3feb45"))
+        embed = discord.Embed(description=f"🗑️ Успішно видалено повідомлень: {len(видалено)}", color=discord.Color.from_str("#3feb45"))
         await interaction.followup.send(embed=embed, ephemeral=приховано)
 
         
         lcanal = лоґ_канал(interaction.guild)
         if lcanal:
 
-            lembed = discord.Embed(title="Масове видалення", description=f"Успішно масово видалено {len(видалено)} повідомлень в {canal.mention}",
-            color=discord.Color.from_str("#3feb45"))
+            час_футер = datetime.datetime.now(datetime.timezone.utc)    
+
+            lembed = discord.Embed(title="Масове видалення повідомлень", description=f"Успішно видалено {len(видалено)} повідомлень в {canal.mention}",
+            color=discord.Color.from_str("#3feb45"), timestamp=час_футер)
             lembed.add_field(name="Модератор", value=interaction.user.mention, inline=True)
+            lembed.set_footer(text=f"{interaction.guild.name}")
 
             try:
                 await lcanal.send(embed=lembed)
@@ -532,7 +558,7 @@ class moderacija(commands.Cog):
     @app_commands.describe(користувач="Кому дати варн", причина="Вкажіть через що варн")
     @app_commands.guild_only()
     @app_commands.default_permissions(moderate_members=True)
-    async def warn(self, interaction: discord.Interaction, користувач: discord.User, причина: str):
+    async def warn(self, interaction: discord.Interaction, користувач: discord.User, причина: str | None = None):
 
         if not interaction.user.guild_permissions.moderate_members:
             return await interaction.response.send_message("Ви не маєте прав, щоб видавати варни", ephemeral=True)
@@ -570,6 +596,8 @@ class moderacija(commands.Cog):
         warns_c = поточні_варни + 1
         max_warns = get_guild_max_warns(interaction.guild.id)
 
+        expires_at = time.time() + тривалість.total_seconds()
+
         if warns_c >= max_warns:
             try:
                 await людина.timeout(тривалість, reason=f"Видав {interaction.user} (ID: {interaction.user.id}) за {причина}"[:512])
@@ -579,10 +607,29 @@ class moderacija(commands.Cog):
                 return await interaction.response.send_message("Не вдалося видати таймаут", ephemeral=True)
 
             clear_warns(guild_id=interaction.guild.id, user_id=людина.id)
-            embed = discord.Embed(
-                description=f"🕗 {людина.mention} отримали таймаут. Варнів: **{warns_c}/{max_warns}**",
-                color=discord.Color.from_str("#eb8a3f"),
-            )
+            embed = discord.Embed(description=f"🕗 {людина.mention} отримали таймаут. Варнів: **{warns_c}/{max_warns}**", color=discord.Color.from_str("#eb8a3f"))
+
+            lcanal = лоґ_канал(interaction.guild)
+            if lcanal:
+
+                if len(причина) > 1024:
+                    причина = причина[:1021] + "..."
+
+                час_футер = datetime.datetime.now(datetime.timezone.utc)    
+
+                lembed = discord.Embed(title=f"{користувач} отримали таймаут за перевищення варнів", color=discord.Color.from_str("#eb8a3f"), timestamp=час_футер)
+                lembed.add_field(name="Користувач", value=f"<@{користувач.id}>", inline=True)
+                lembed.add_field(name="Модератор", value=interaction.user.mention, inline=True)
+                lembed.add_field(name="Закінчується", value=f"<t:{int(expires_at)}:R>", inline=True)
+                lembed.add_field(name="Причина", value=причина, inline=False)
+                lembed.set_thumbnail(url=користувач.display_avatar.url)
+                lembed.set_footer(text=f"{interaction.guild.name}")
+
+
+                try:
+                    await lcanal.send(embed=lembed)
+                except discord.Forbidden:
+                    pass
         else:
             add_warn(guild_id=interaction.guild.id, user_id=людина.id, reason=причина, moderator_id=interaction.user.id, 
             user_name=людина.name, moderator_name=interaction.user.name)
@@ -689,7 +736,7 @@ class moderacija(commands.Cog):
     @app_commands.describe(користувач="Кому дати варн", причина="Вкажіть через що варн")
     @app_commands.guild_only()
     @app_commands.default_permissions(moderate_members=True)
-    async def softwarn(self, interaction: discord.Interaction, користувач: discord.Member, причина: str):
+    async def softwarn(self, interaction: discord.Interaction, користувач: discord.Member, причина: str | None = None):
 
         if not interaction.user.guild_permissions.moderate_members:
             return await interaction.response.send_message("Ви не маєте прав, щоб видавати варни", ephemeral=True)
