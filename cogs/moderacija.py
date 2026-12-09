@@ -8,24 +8,25 @@ from jeisony import add_warn, clear_warns, get_user_warns, get_guild_warns, add_
 from jeisony import get_guild_tempbans, лоґ_канал
 
 class storinky(discord.ui.View):
-    def __init__(self, pages: list[str], title):
+    def __init__(self, сторінки: list[str], title, сервер):
         super().__init__(timeout=600)
-        self.pages = pages
+        self.сторінки = сторінки
         self.title = title
+        self.сервер = сервер
         self.index = 0
 
     def plusembed(self):
-        return discord.Embed(title=self.title, description=self.pages[self.index],
-        color=discord.Color.from_str("#3feb45")).set_footer(text=f"Сторінка {self.index + 1} з {len(self.pages)}")
+        return discord.Embed(title=self.title, description=self.сторінки[self.index],
+        color=discord.Color.from_str("#3feb45")).set_footer(text=f"{self.сервер} • Сторінка {self.index + 1}/{len(self.сторінки)}")
 
     @discord.ui.button(label="◀", style=discord.ButtonStyle.secondary)
     async def nazad(self, interaction: discord.Interaction, button: discord.ui.Button):
-        self.index = (self.index - 1) % len(self.pages)
+        self.index = (self.index - 1) % len(self.сторінки)
         await interaction.response.edit_message(embed=self.plusembed(), view=self)
 
     @discord.ui.button(label="▶", style=discord.ButtonStyle.secondary)
     async def vpered(self, interaction: discord.Interaction, button: discord.ui.Button):
-        self.index = (self.index + 1) % len(self.pages)
+        self.index = (self.index + 1) % len(self.сторінки)
         await interaction.response.edit_message(embed=self.plusembed(), view=self)
 
 
@@ -285,7 +286,7 @@ class moderacija(commands.Cog):
                 причина = причина[:300] + "..."
 
             if uid_str:
-                user_khto = f"<@{uid_str}> (ID: {uid_str})"
+                user_khto = f"<@{uid_str}>"
             else:
                 user_khto = entries.get("user_name") or "Невідомо"
 
@@ -293,7 +294,7 @@ class moderacija(commands.Cog):
             mod_id = entries.get("moderator_id")
 
             if mod_id:
-                mod_khto = f"<@{mod_id}> (ID: {mod_id})"
+                mod_khto = f"<@{mod_id}>"
             else:
                 mod_khto = entries.get("moderator_name") or "Невідомо"
 
@@ -306,8 +307,8 @@ class moderacija(commands.Cog):
                 f"Причина: {причина}\n")
                 
         try:
-            pages = ["\n".join(рядки[i:i + 3]) for i in range(0, len(рядки), 3)]
-            view = storinky(pages, f"Активні тимчасові бани на сервері ({len(active_bans)})")
+            сторінки = ["\n".join(рядки[i:i + 3]) for i in range(0, len(рядки), 3)]
+            view = storinky(сторінки, f"Активні тимчасові бани на сервері ({len(active_bans)})", сервер=interaction.guild.name)
 
             await interaction.response.send_message(embed=view.plusembed(), view=view, ephemeral=True)
 
@@ -712,26 +713,25 @@ class moderacija(commands.Cog):
 
 
             if uid_str:
-                user_khto = f"<@{uid_str}> (ID: {uid_str})"
+                user_khto = f"<@{uid_str}>"
             else:
                 user_khto = останній.get("user_name") or "Невідомо"
-
 
             mod_id = останній.get("moderator_id")
 
             if mod_id:
-                mod_khto = f"<@{mod_id}> (ID: {mod_id})"
+                mod_khto = f"<@{mod_id}>"
             else:
                 mod_khto = останній.get("moderator_name") or "Невідомо"
 
             рядки.append(f"**{idx}.** Користувач: {user_khto}\n"
-                f"Варнів: **{кількість}/{max_warns}**\n"
                 f"Модератор: {mod_khto}\n"
+                f"Варнів: **{кількість}/{max_warns}**\n"
                 f"Остання причина: {остання_причина}\n")
 
         try:
-            pages = ["\n".join(рядки[i:i + 5]) for i in range(0, len(рядки), 5)]
-            view = storinky(pages, f"Активні варни на сервері ({len(guild_warns)})")
+            сторінки = ["\n".join(рядки[i:i + 5]) for i in range(0, len(рядки), 5)]
+            view = storinky(сторінки, f"Активні варни на сервері ({len(guild_warns)})", сервер=interaction.guild.name)
 
             await interaction.response.send_message(embed=view.plusembed(), view=view, ephemeral=True)
 
