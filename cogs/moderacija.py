@@ -4,7 +4,7 @@ import datetime
 import time
 from discord.ext import commands, tasks
 from discord import app_commands
-from jeisony import get_guild_max_warns, add_warn, clear_warns, get_user_warns, get_guild_warns, add_tempban, remove_tempban, get_due_tempbans
+from jeisony import add_warn, clear_warns, get_user_warns, get_guild_warns, add_tempban, remove_tempban, get_due_tempbans
 from jeisony import get_guild_tempbans, лоґ_канал
 
 class storinky(discord.ui.View):
@@ -167,7 +167,7 @@ class moderacija(commands.Cog):
         if not interaction.user.guild_permissions.ban_members:
             return await interaction.response.send_message("Ви не маєте прав, щоб виконати цю команду", ephemeral=True)
 
-        opys = f"{користувач.mention} було забанено"
+        opys = f"🔨 {користувач.mention} були забанені"
         if причина:
             opys = f"🔨 {користувач.mention} були забанені за {причина}"[:4096]
         embed = discord.Embed(description=opys, color=discord.Color.from_str("#ed3326"))
@@ -241,7 +241,7 @@ class moderacija(commands.Cog):
             lembed = discord.Embed(title=f"{користувач} отримали тимчасовий бан", color=discord.Color.from_str("#ed3326"), timestamp=час_футер)
             lembed.add_field(name="Користувач", value=f"<@{користувач.id}>", inline=True)
             lembed.add_field(name="Модератор", value=interaction.user.mention, inline=True)
-            lembed.add_field(name="Закінчується", value=f"<t:{int(expires_at)}:R>", inline=True)
+            lembed.add_field(name="Закінчується", value=f"<t:{int(expires_at)}:R>", inline=False)
             lembed.add_field(name="Причина", value=причина, inline=False)
             lembed.set_thumbnail(url=користувач.display_avatar.url)
             lembed.set_footer(text=f"{interaction.guild.name}")
@@ -381,7 +381,7 @@ class moderacija(commands.Cog):
             lembed = discord.Embed(title=f"{користувач} отримали таймаут", color=discord.Color.from_str("#eb8a3f"), timestamp=час_футер)
             lembed.add_field(name="Користувач", value=f"<@{користувач.id}>", inline=True)
             lembed.add_field(name="Модератор", value=interaction.user.mention, inline=True)
-            lembed.add_field(name="Закінчується", value=f"<t:{int(expires_at)}:R>", inline=True)
+            lembed.add_field(name="Закінчується", value=f"<t:{int(expires_at)}:R>", inline=False)
             lembed.add_field(name="Причина", value=причина, inline=False)
             lembed.set_thumbnail(url=користувач.display_avatar.url)
             lembed.set_footer(text=f"{interaction.guild.name}")
@@ -590,11 +590,11 @@ class moderacija(commands.Cog):
             return await interaction.response.send_message("Не можна видавати варн боту", ephemeral=True)
 
         причина = причина or "Не вказана"
-        тривалість = datetime.timedelta(hours=12)
+        тривалість = datetime.timedelta(hours=6)
 
         поточні_варни = len(get_user_warns(interaction.guild.id, людина.id))
         warns_c = поточні_варни + 1
-        max_warns = get_guild_max_warns(interaction.guild.id)
+        max_warns = 3
 
         expires_at = time.time() + тривалість.total_seconds()
 

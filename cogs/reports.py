@@ -1,4 +1,5 @@
 import discord
+import datetime
 from discord.ext import commands
 from discord import app_commands
 from jeisony import set_report_channel, get_report_channel
@@ -54,18 +55,17 @@ class reports(commands.Cog):
         if not isinstance(report_canal, discord.TextChannel):
             return await interaction.followup.send("Налаштований канал репортів не знайдено або він більше не є текстовим каналом.", ephemeral=True)
 
-        embed = discord.Embed(title="Надійшла скарга", color=discord.Color.from_str("#eb8a3f"))
+        час_футер = datetime.datetime.now(datetime.timezone.utc)    
 
-        embed.add_field(name="На кого скарга", value=f"{користувач.mention} (`{користувач.id}`)", inline=False)
+        embed = discord.Embed(title="Надійшла скарга", color=discord.Color.from_str("#eb8a3f"), timestamp=час_футер)
 
-        embed.add_field(name="Від кого", value=f"{interaction.user.mention} (`{interaction.user.id}`)", inline=False)
-
+        embed.add_field(name="На кого скарга", value=f"{користувач.mention}", inline=True)
+        embed.add_field(name="Від кого", value=f"{interaction.user.mention}", inline=True)
         embed.add_field(name="З якого каналу", value=interaction.channel.mention if isinstance (interaction.channel, discord.TextChannel) else "Невідомо",
         inline=False)
-
         embed.add_field(name="Причина", value=скарга or "Не вказана", inline=False)
-
         embed.set_thumbnail(url=користувач.display_avatar.url)
+        embed.set_footer(text=f"{interaction.guild.name}")
 
         files: list[discord.File] = []
         if доказ is not None:

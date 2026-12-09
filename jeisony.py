@@ -215,25 +215,6 @@ def get_report_channel(guild_id: int) -> int | None:
 # ------------------------------------------------------------------------------
 
 
-def set_guild_max_warns(guild_id: int, max_warns: int) -> None:
-    if isinstance(max_warns, bool) or not isinstance(max_warns, int) or max_warns < 1:
-        raise ValueError("Максимальна кількіть варнів має бути додатним цілим числом")
-
-    cfg = ensure_guild_cfg(guild_id)
-    cfg["max_warns"] = max_warns
-    save_json(GUILDS_CONF_F, guilds_data)
-
-
-def get_guild_max_warns(guild_id: int) -> int:
-    val = get_guild_config(guild_id).get("max_warns")
-    if not isinstance(val, bool) and isinstance(val, int) and val >= 1:
-        return val
-    return DEFAULT_MAX_WARNS
-
-# ------------------------------------------------------------------------------
-
-
-
 def is_valid_timezone(tz_name: str) -> bool:
     cleaned = tz_name.strip()
     if not cleaned:
@@ -287,4 +268,28 @@ def лоґ_канал(guild: discord.Guild | None) -> discord.TextChannel | None
         return None
 
     channel = guild.get_channel(log_channel_id)
+    return channel if isinstance(channel, discord.TextChannel) else None
+
+# ------------------------------------------------------------------------------
+
+
+def set_greetings_channel(guild_id: int, channel_id: int | None) -> None:
+    cfg = ensure_guild_cfg(guild_id)
+    if channel_id is None:
+        cfg.pop("greetings_channel_id", None)
+    else:
+        cfg["greetings_channel_id"] = channel_id
+    save_json(GUILDS_CONF_F, guilds_data)
+
+
+def канал_привітань(guild: discord.Guild | None) -> discord.TextChannel | None:
+    if guild is None:
+        return None
+
+    val = get_guild_config(guild.id).get("greetings_channel_id")
+    channel_id = int(val) if not isinstance(val, bool) and isinstance(val, int) else None
+    if not channel_id:
+        return None
+
+    channel = guild.get_channel(channel_id)
     return channel if isinstance(channel, discord.TextChannel) else None
