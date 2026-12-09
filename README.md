@@ -42,7 +42,7 @@
 
 ## How to try:
 1. Create a bot in [Discord Developer Portal](https://discord.com/developers/home) with "New application"
-2. Next after creating a bot, go to the installation on its overview menu
+2. Next after creating a bot, go to the "Installation" in overview menu
 3. Disable "User install" and in scopes with application.commands select "bot", after that in permissions select "Administrator"
 4. Copy "Install link"
 5. In "Bot" section reset the token and copy it
