@@ -27,7 +27,53 @@ class na_shos(commands.Cog):
 
         if before.content == after.content:
             return
+        
+        if after.author.bot:
+            return
+        
+        if not after.guild:
+            return
+
+        lcanal = лоґ_канал(after.guild)
     
+        сервер = after.guild
+
+        if not isinstance(lcanal, discord.TextChannel):
+            return
+
+        if after.channel.id == lcanal.id:
+            return
+        
+        if after.guild.me:
+                permissions = lcanal.permissions_for(сервер.me)
+
+                if not permissions.view_channel or not permissions.send_messages:
+                    return
+
+        bcontent = before.content if before.content else "Порожньо"
+        if len(bcontent) > 1024:
+            bcontent = bcontent[:1021] + "..."
+
+        acontent = after.content if after.content else "Порожньо"
+        if len(acontent) > 1024:
+            acontent = acontent[:1021] + "..."
+
+        if lcanal:
+
+            час_футер = datetime.datetime.now(datetime.timezone.utc)    
+
+            embed = discord.Embed(title=f"📝 Було змінено повідомлення", color=discord.Color.from_str("#344feb"), timestamp=час_футер)
+            embed.add_field(name="Користувач", value=f"<@{after.author.id}>", inline=True)
+            embed.add_field(name="Канал", value=after.channel.mention, inline=True)
+            embed.add_field(name="Cтаре повідомлення", value=bcontent, inline=False)
+            embed.add_field(name="Нове повідомлення", value=acontent, inline=False)
+            embed.set_author(name=after.author.display_name, icon_url=after.author.display_avatar.url)
+            embed.set_footer(text=сервер.name)
+
+            try:
+                await lcanal.send(embed=embed)
+            except discord.Forbidden:
+                pass
 
 
     @commands.Cog.listener()
