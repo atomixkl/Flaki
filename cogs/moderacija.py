@@ -271,6 +271,8 @@ class moderacija(commands.Cog):
 
         рядки = []
         for idx, (uid_str, entries) in enumerate(active_bans.items(), start=1):
+            if not entries:
+                continue
             try:
                 expires_ts = int(float(entries.get("expires_at", 0)))
             except ValueError:
@@ -278,10 +280,12 @@ class moderacija(commands.Cog):
             except TypeError:
                 expires_ts = 0
 
-            reason = entries.get("reason") or "Не вказана"
+            причина = entries.get("reason") or "Не вказана"
+            if len(причина) > 300:
+                причина = причина[:300] + "..."
 
             if uid_str:
-                user_khto = f"<@{uid_str}> ({uid_str})"
+                user_khto = f"<@{uid_str}> (ID: {uid_str})"
             else:
                 user_khto = entries.get("user_name") or "Невідомо"
 
@@ -289,20 +293,20 @@ class moderacija(commands.Cog):
             mod_id = entries.get("moderator_id")
 
             if mod_id:
-                mod_khto = f"<@{mod_id}> ({mod_id})"
+                mod_khto = f"<@{mod_id}> (ID: {mod_id})"
             else:
                 mod_khto = entries.get("moderator_name") or "Невідомо"
 
             закінчується = f"<t:{expires_ts}:f>" if expires_ts > 0 else "Невідомо" 
 
             рядки.append(
-                f"**{idx}.** {user_khto}\n"
+                f"**{idx}.** Користувач: {user_khto}\n"
+                f"Модератор: {mod_khto}\n"
                 f"Закінчується: {закінчується}\n"
-                f"Причина: {reason}\n"
-                f"Модератор: {mod_khto}")
+                f"Причина: {причина}\n")
                 
         try:
-            pages = ["\n\n".join(рядки[i:i + 5]) for i in range(0, len(рядки), 5)]
+            pages = ["\n".join(рядки[i:i + 3]) for i in range(0, len(рядки), 3)]
             view = storinky(pages, f"Активні тимчасові бани на сервері ({len(active_bans)})")
 
             await interaction.response.send_message(embed=view.plusembed(), view=view, ephemeral=True)
@@ -617,11 +621,11 @@ class moderacija(commands.Cog):
 
                 час_футер = datetime.datetime.now(datetime.timezone.utc)    
 
-                lembed = discord.Embed(title=f"{користувач} отримали таймаут за перевищення варнів", color=discord.Color.from_str("#eb8a3f"), timestamp=час_футер)
+                lembed = discord.Embed(title=f"{користувач} отримали таймаут", color=discord.Color.from_str("#eb8a3f"), timestamp=час_футер)
                 lembed.add_field(name="Користувач", value=f"<@{користувач.id}>", inline=True)
                 lembed.add_field(name="Модератор", value=interaction.user.mention, inline=True)
-                lembed.add_field(name="Закінчується", value=f"<t:{int(expires_at)}:R>", inline=True)
-                lembed.add_field(name="Причина", value=причина, inline=False)
+                lembed.add_field(name="Закінчується", value=f"<t:{int(expires_at)}:R>", inline=False)
+                lembed.add_field(name="Причина", value=f"За перевищення варнів: {причина}", inline=False)
                 lembed.set_thumbnail(url=користувач.display_avatar.url)
                 lembed.set_footer(text=f"{interaction.guild.name}")
 
@@ -691,20 +695,24 @@ class moderacija(commands.Cog):
             return await interaction.response.send_message("Ви не маєте прав, щоб переглядати цей список", ephemeral=True)
 
         guild_warns = get_guild_warns(interaction.guild.id)
-        max_warns = get_guild_max_warns(interaction.guild.id)
+        max_warns = 3
 
         if not guild_warns:
             return await interaction.response.send_message("На цьому сервері немає користувачів з активними варнами", ephemeral=True)
 
         рядки = []
         for idx, (uid_str, entries) in enumerate(guild_warns.items(), start=1):
+            if not entries:
+                continue
             кількість = len(entries)
             останній = entries[-1]
             остання_причина = останній.get("reason") or "Не вказана"
+            if len(остання_причина) > 300:
+                остання_причина = остання_причина[:300] + "..."
 
 
             if uid_str:
-                user_khto = f"<@{uid_str}> ({uid_str})"
+                user_khto = f"<@{uid_str}> (ID: {uid_str})"
             else:
                 user_khto = останній.get("user_name") or "Невідомо"
 
@@ -712,16 +720,17 @@ class moderacija(commands.Cog):
             mod_id = останній.get("moderator_id")
 
             if mod_id:
-                mod_khto = f"<@{mod_id}> ({mod_id})"
+                mod_khto = f"<@{mod_id}> (ID: {mod_id})"
             else:
                 mod_khto = останній.get("moderator_name") or "Невідомо"
 
-            рядки.append(f"**{idx}.** {user_khto} — **{кількість}/{max_warns}**\n"
-                f"Остання причина: {остання_причина}\n"
-                f"Модератор: {mod_khto}")
+            рядки.append(f"**{idx}.** Користувач: {user_khto}\n"
+                f"Варнів: **{кількість}/{max_warns}**\n"
+                f"Модератор: {mod_khto}\n"
+                f"Остання причина: {остання_причина}\n")
 
         try:
-            pages = ["\n\n".join(рядки[i:i + 5]) for i in range(0, len(рядки), 5)]
+            pages = ["\n".join(рядки[i:i + 5]) for i in range(0, len(рядки), 5)]
             view = storinky(pages, f"Активні варни на сервері ({len(guild_warns)})")
 
             await interaction.response.send_message(embed=view.plusembed(), view=view, ephemeral=True)

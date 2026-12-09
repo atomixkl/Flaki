@@ -1,0 +1,105 @@
+import discord
+from discord.ext import commands
+from discord import app_commands
+from jeisony import set_greetings_channel, канал_привітань, set_guild_log_channel_id, set_report_channel, get_report_channel, лоґ_канал
+from jeisony import канал_днів_народження, set_birthdays_channel, get_guild_timezone
+
+class set_channels(commands.Cog):
+    def __init__(self, bot):
+        self.bot = bot
+
+    @app_commands.command(name="set_channel", description="Встановіть потрібні канали для бота")
+    @app_commands.describe(тип="Оберіть тип каналу, який встановити", канал="Оберіть канал, куди будуть надходити повідомлення")
+    @app_commands.guild_only()
+    @app_commands.default_permissions(administrator=True)
+    @app_commands.choices(тип=[
+        app_commands.Choice(name="Дні народження", value="birthdays"),
+        app_commands.Choice(name="Вітання нових учасників", value="greetings"),
+        app_commands.Choice(name="Скарги від учасників", value="reports"),
+        app_commands.Choice(name="Лоґи модерації та подій", value="logs")
+    ])
+    async def set_channel(self, interaction: discord.Interaction, тип: app_commands.Choice[str], канал: discord.TextChannel | None = None):
+
+        if not interaction.user.guild_permissions.administrator:
+            return await interaction.response.send_message("У вас немає прав, щоб використовувати цю команду", ephemeral=True)
+        
+        if канал:
+            if interaction.guild.me:
+                permissions = канал.permissions_for(interaction.guild.me)
+
+                if not permissions.view_channel or not permissions.send_messages:
+                    return await interaction.response.send_message(f"У мене немає прав переглядати канал або надсилати повідомлення в {канал.mention}", ephemeral=True)
+
+        guild_id = interaction.guild.id
+        canal_id = канал.id if канал else None
+
+        if тип.value == "logs":
+            if канал:
+                everyonecanal = канал.permissions_for(interaction.guild.default_role)
+                if everyonecanal.view_channel:
+                    return await interaction.response.send_message("Цей канал відкритий для @everyone. Оберіть приватний канал тільки для модераторів", ephemeral=True)
+                
+            set_guild_log_channel_id(interaction.guild.id, canal_id)
+
+            log_canal = get_guild_log_channel_id(interaction.guild.id)
+            lcanal = interaction.guild.get_channel(log_canal) if log_canal else None
+
+            if канал:
+                if isinstance(lcanal, discord.TextChannel):
+                    embed = discord.Embed(description=f"Було змінено канал для лоґів на {lcanal.mention}", color=discord.Color.from_str("#344feb"))
+                    try:
+                        await lcanal.send(embed=embed)
+                    except discord.Forbidden:
+                        pass
+
+        elif тип.value == "greetings":        
+            set_greetings_channel(interaction.guild.id, canal_id)
+
+            if канал:
+                try:
+                    lcanal = лоґ_канал(interaction.guild)
+                    if lcanal:
+                        embed = discord.Embed(description=f"Було змінено канал для привітань на {канал.mention}", color=discord.Color.from_str("#344feb"))
+                        await lcanal.send(embed=embed)
+                except discord.Forbidden:
+                    pass
+
+        elif тип.value == "reports":
+            set_report_channel(interaction.guild.id, canal_id)  
+
+            if канал:
+                try:
+                    lcanal = лоґ_канал(interaction.guild)
+                    if lcanal:
+                        embed = discord.Embed(description=f"Було змінено канал для скарг на {канал.mention}", color=discord.Color.from_str("#344feb"))
+                        await lcanal.send(embed=embed)
+                except discord.Forbidden:
+                    pass 
+
+        elif тип.value == "birthdays":        
+            set_birthdays_channel(interaction.guild.id, canal_id)
+
+            if канал:
+                try:
+                    lcanal = лоґ_канал(interaction.guild)
+                    if lcanal:
+                        embed = discord.Embed(description=f"Було змінено канал для днів народжень на {канал.mention}", color=discord.Color.from_str("#344feb"))
+                        await lcanal.send(embed=embed)
+                except discord.Forbidden:
+                    pass
+
+        if канал:
+            await interaction.response.send_message(f"✅ Успішно встановлено канал для {тип.name}: {канал.mention}", ephemeral=True)
+        
+        else:
+            await interaction.response.send_message(f"✅ Успішно прибрано канал для {тип.name}", ephemeral=True)
+            try:
+                lcanal = лоґ_канал(interaction.guild)
+                if lcanal:
+                    embed = discord.Embed(description=f"Було прибрано канал для {тип.name}", color=discord.Color.from_str("#344feb"))
+                    await lcanal.send(embed=embed)
+            except discord.Forbidden:
+                    pass
+
+async def setup(bot):
+    await bot.add_cog(set_channels(bot))

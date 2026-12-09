@@ -7,30 +7,6 @@ from jeisony import set_report_channel, get_report_channel
 class reports(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-    
-    @app_commands.command(name="set_reports_channel", description="Налаштуйте канали івентів")
-    @app_commands.describe(канал="Оберіть канал, куди будуть надходити скарги")
-    @app_commands.guild_only()
-    @app_commands.default_permissions(administrator=True)
-    async def set_reports_channel(self, interaction: discord.Interaction, канал: discord.TextChannel):
-
-        if not interaction.user.guild_permissions.administrator:
-            return await interaction.response.send_message("У вас немає прав, щоб використовувати цю команду", ephemeral=True)
-
-        if interaction.guild.me:
-            permissions = канал.permissions_for(interaction.guild.me)
-
-        if not permissions.view_channel or not permissions.send_messages:
-            return await interaction.response.send_message(f"У мене немає прав переглядати канал або надсилати повідомлення в {канал.mention}", ephemeral=True)
-
-        everyonecanal = канал.permissions_for(interaction.guild.default_role)
-        if everyonecanal.view_channel:
-            return await interaction.response.send_message("Цей канал відкритий для @everyone. Оберіть приватний канал тільки для модераторів", ephemeral=True)
-
-        set_report_channel(interaction.guild.id, канал.id)
-        await interaction.response.send_message(f"✅ Успішно встановлено канал для репортів: {канал.mention}", ephemeral=True)
-
-
 
     @app_commands.command(name="report", description="Надішліть адміністрації репорт")
     @app_commands.guild_only()

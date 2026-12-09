@@ -293,3 +293,26 @@ def канал_привітань(guild: discord.Guild | None) -> discord.TextCh
 
     channel = guild.get_channel(channel_id)
     return channel if isinstance(channel, discord.TextChannel) else None
+
+# ------------------------------------------------------------------------------
+
+def set_birthdays_channel(guild_id: int, channel_id: int | None) -> None:
+    cfg = ensure_guild_cfg(guild_id)
+    if channel_id is None:
+        cfg.pop("birthdays_channel_id", None)
+    else:
+        cfg["birthdays_channel_id"] = channel_id
+    save_json(GUILDS_CONF_F, guilds_data)
+
+
+def канал_днів_народження(guild: discord.Guild | None) -> discord.TextChannel | None:
+    if guild is None:
+        return None
+
+    val = get_guild_config(guild.id).get("birthdays_channel_id")
+    channel_id = int(val) if not isinstance(val, bool) and isinstance(val, int) else None
+    if not channel_id:
+        return None
+
+    channel = guild.get_channel(channel_id)
+    return channel if isinstance(channel, discord.TextChannel) else None

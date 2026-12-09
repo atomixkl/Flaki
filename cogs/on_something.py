@@ -9,33 +9,6 @@ class na_shos(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @app_commands.command(name="set_greetings_channel", description="Встановіть канал для привітань")
-    @app_commands.describe(канал="Оберіть текстовий канал привітань")
-    @app_commands.guild_only()
-    @app_commands.default_permissions(administrator=True)
-    async def set_greetings_channel(self, interaction: discord.Interaction, канал: discord.TextChannel):
-
-        if not interaction.user.guild_permissions.administrator:
-            return await interaction.response.send_message("Ви немаєте прав, щоб застосовувати цю команду", ephemeral=True)
-
-        if interaction.guild.me:
-            permissions = канал.permissions_for(interaction.guild.me)
-
-            if not permissions.view_channel or not permissions.send_messages:
-                return await interaction.response.send_message(f"У мене немає прав переглядати канал або надсилати повідомлення в {канал.mention}", ephemeral=True)
-        
-        set_greetings_channel(interaction.guild.id, канал.id)
-
-        try:
-            lcanal = лоґ_канал(interaction.guild)
-            if lcanal:
-                embed = discord.Embed(description=f"Було змінено канал для привітань на {канал.mention}", color=discord.Color.from_str("#344feb"))
-                await lcanal.send(embed=embed)
-        except discord.Forbidden:
-                pass
-
-        await interaction.response.send_message(f"✅ Успішно встановлено канал для привітань: {канал.mention}", ephemeral=True)
-
 
     @commands.Cog.listener()
     async def on_member_join(self, користувач: discord.Member):
