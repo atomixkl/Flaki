@@ -25,7 +25,9 @@ class timezone(commands.Cog):
         
         час = datetime.now(ZoneInfo(чистийчп)).strftime("%H:%M")
         set_guild_timezone(interaction.guild.id, чистийчп)
-        await interaction.response.send_message(f"Успішно змінено часовий пояс: {чистийчп}. Зараз {час}", ephemeral=True)
+
+        embed = discord.Embed(description=f"✅ Успішно змінено часовий пояс: {чистийчп}. Зараз {час}", color=discord.Color.from_str("#3feb45"))
+        await interaction.response.send_message(embed=embed, ephemeral=True)
 
     
     @app_commands.command(name="get_timezone", description="Отримайте часовий пояс на сервері")

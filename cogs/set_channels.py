@@ -89,17 +89,19 @@ class set_channels(commands.Cog):
                     pass
 
         if канал:
-            await interaction.response.send_message(f"✅ Успішно встановлено канал для {тип.name}: {канал.mention}", ephemeral=True)
+            sembed = discord.Embed(description=f"✅ Успішно встановлено канал для {тип.name.lower()}: {канал.mention}", color=discord.Color.from_str("#3feb45"))
+            await interaction.response.send_message(embed=sembed, ephemeral=True)
         
         else:
-            await interaction.response.send_message(f"✅ Успішно прибрано канал для {тип.name}", ephemeral=True)
+            sembed = discord.Embed(description=f"✅ Успішно прибрано канал для {тип.name.lower()}", color=discord.Color.from_str("#3feb45"))
+            await interaction.response.send_message(embed=sembed, ephemeral=True)
             try:
                 lcanal = лоґ_канал(interaction.guild)
                 if lcanal:
-                    embed = discord.Embed(description=f"Було прибрано канал для {тип.name}", color=discord.Color.from_str("#344feb"))
+                    embed = discord.Embed(description=f"Було прибрано канал для {тип.name.lower()}", color=discord.Color.from_str("#344feb"))
                     await lcanal.send(embed=embed)
             except discord.Forbidden:
-                    pass
+                pass
 
 async def setup(bot):
     await bot.add_cog(set_channels(bot))

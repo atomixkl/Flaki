@@ -41,23 +41,26 @@
 * Bot will send them to your configured logging channel
 
 ## How to try:
-1. Create a bot in Discord Developer Portal and copy its token
-2. In Discord Developer Portal add bot to your server in Installation with administrator permissions
-3. Go to https://aistudio.google.com/api-keys and create api key
-4. Git clone project:
+1. Create a bot in [Discord Developer Portal](https://discord.com/developers/home) with "New application"
+2. Next after creating a bot, go to the installation on its overview menu
+3. Disable "User install" and in scopes with application.commands select "bot", after that in permissions select "Administrator"
+4. Copy "Install link"
+5. In "Bot" section reset the token and copy it
+6. For AI go to [Google AI Studio](https://aistudio.google.com/api-keys) and create api key
+7. Git clone project:
 ```
 git clone https://github.com/atomixkl/Flaki
 ```
-5. Download required libraries:
+8. Download required libraries:
 ```
 pip install discord.py openai python-dotenv
 ``` 
-6. Create .env file and paste your bot token and Gemini api key:
+9. Create .env file and paste your bot token and Gemini api key:
 ```
 DS_TOKEN="Your Discord bot token"
 GMN_KEY="Your Gemini api key"
 ```
-7. Launch it!:
+10. Launch it!:
 ```
 python Flaki.py
 ```
@@ -67,21 +70,14 @@ python Flaki.py
 
 ## How to configure bot on your server:
 
-**1. Set your server timezone (needed for birthdays):**
+**1. Set your server timezone (needed to send birthday announcements at the right time):**
 
-* Use /set_timezone and enter your "Continent/Capital" for example: "Europe/Kyiv"
+* Use /set_timezone and enter your "Continent/Capital" for example: "Europe/Berlin"
 
-**2. Set channel for reports from members:**
+**2. Set all needed channels:**
 
-* Use /set_reports_channel and select channel for moderators only
-
-**3. Set channel where bot will send greetings to new members:**
-
-* Use /set_greetings_channel and select channel
-
-**4. Set channel where bot will send logs:**
-
-* Use /set_logs_channel and select channel for moderators only
+* Use /set_channel and set all 4 channels by selecting each type for correct channel: birthdays, greeting, reports and logs.
+* Important: reports and logs channels should be for moderators only 
 
 
 ### Future features for bot:
@@ -92,11 +88,7 @@ python Flaki.py
 
 **3. Reminders**
 
-### Flaki is built with Python programming language and requires some libraries to be installed:
-```
-discord.py openai python-dotenv
-``` 
-### Also its using built-in Python modules (no installation required):
+### Flaki is built with Python programming language and also using built-in Python modules that don't require installation:
 
 *   json, zoneinfo, datetime, time, asyncio, os, random, re, urllib.parse
 

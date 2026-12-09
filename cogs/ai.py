@@ -15,6 +15,7 @@ class AICog(commands.Cog):
         self.aiclient = AsyncOpenAI(api_key=os.getenv("GMN_KEY"), base_url="https://generativelanguage.googleapis.com/v1beta/openai/")
 
     @app_commands.command(name="ai", description="Зверніться до Флакі")
+    @app_commands.guild_only()
     @app_commands.describe(повідомлення="Напишіть повідомлення до ші")
     async def aicmd(self, interaction: discord.Interaction, повідомлення: str):
         await interaction.response.defer()
