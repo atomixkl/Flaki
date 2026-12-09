@@ -62,9 +62,7 @@ class na_shos(commands.Cog):
 
             час_футер = datetime.datetime.now(datetime.timezone.utc)    
 
-            embed = discord.Embed(title=f"📝 Було змінено повідомлення", color=discord.Color.from_str("#344feb"), timestamp=час_футер)
-            embed.add_field(name="Користувач", value=f"<@{after.author.id}>", inline=True)
-            embed.add_field(name="Канал", value=after.channel.mention, inline=True)
+            embed = discord.Embed(description=f"**📝 Було змінено повідомлення в {after.channel.mention} від {after.author.mention}**", color=discord.Color.from_str("#344feb"), timestamp=час_футер)
             embed.add_field(name="Cтаре повідомлення", value=bcontent, inline=False)
             embed.add_field(name="Нове повідомлення", value=acontent, inline=False)
             embed.set_author(name=after.author.display_name, icon_url=after.author.display_avatar.url)
@@ -226,3 +224,5 @@ class na_shos(commands.Cog):
 
 async def setup(bot):
     await bot.add_cog(na_shos(bot))
+
+# #344feb синій
