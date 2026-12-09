@@ -46,10 +46,10 @@ class AICog(commands.Cog):
             vidpovid = None
             vdalos = False
 
-            for model_name in modeli:
+            for model in modeli:
                 try:
                     vidpovid = await self.aiclient.chat.completions.create(
-                        model=model_name,
+                        model=model,
                         messages=[
                             {"role": "system", "content": contentgmn},
                             {"role": "user", "content": повідомлення} 
@@ -58,11 +58,12 @@ class AICog(commands.Cog):
                     vdalos = True
                     break
                 except Exception as e:
-                    print(f"Виникла помилка у {model_name} при генеруванні повідомлення: {e}")
+                    vdalos = False
+                    print(f"Виникла помилка у {model} при генеруванні повідомлення: {e}")
                 
-                if not vdalos or not vidpovid:
-                    await interaction.followup.send("Виникла помилка з моделю")
-                    return
+            if not vdalos or not vidpovid:
+                await interaction.followup.send("Виникла помилка з моделю")
+                return
 
             vidpovidabs = vidpovid.choices[0].message.content
 

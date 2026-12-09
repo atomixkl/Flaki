@@ -2,7 +2,7 @@ import discord
 from discord.ext import commands
 from discord import app_commands
 from jeisony import set_greetings_channel, канал_привітань, set_guild_log_channel_id, set_report_channel, get_report_channel, лоґ_канал
-from jeisony import канал_днів_народження, set_birthdays_channel, get_guild_timezone
+from jeisony import канал_днів_народження, set_birthdays_channel, get_guild_timezone, get_guild_log_channel_id
 
 class set_channels(commands.Cog):
     def __init__(self, bot):

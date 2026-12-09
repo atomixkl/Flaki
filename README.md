@@ -36,7 +36,7 @@
 
 * Bot will send congratulations in chat
 
-**7. Logging important moderation and bot events:**
+**7. Logging important moderation and events:**
 
 * Bot will send them to your configured logging channel
 
