@@ -18,7 +18,7 @@
 
 **2. Fun:**
 
-* Flip the coin, choosing random number
+* Flip the coin, magic 8-ball, shipping, choosing random number
 
 **3. Interactions:**
 
@@ -76,7 +76,7 @@ python Flaki.py
 
 **2. Set all needed channels:**
 
-* Use /set_channel and set all 4 channels by selecting each type for correct channel: birthdays, greeting, reports and logs.
+* Use /set_channel and set all 4 channels by selecting each type for correct channel: birthdays, greetings, reports and logs.
 * Important: reports and logs channels should be for moderators only 
 
 
