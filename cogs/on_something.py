@@ -226,3 +226,4 @@ async def setup(bot):
     await bot.add_cog(na_shos(bot))
 
 # #344feb синій
+# #a81ced фіолетовий

@@ -20,7 +20,7 @@ class bya(commands.Cog):
     async def nyav(self, interaction: discord.Interaction):
 
         frazy = ["Няв", "Няв ^^", "Няв :3", "Нявк", "Нявк :3", "Нявк ^^", "Няяв", "Няяв OwO", "Няяв :3", "Няяв ^^", "Няяяв >:3с",
-                "Ня :3", "Мур <:aww:1518327799264575590>", "Мур няв :3", "Мяр","Мяр~ :3", "Мяр ^^", "Мяв (˶>⩊<˶)", "Мяв :3"]
+                "Ня :3", "Мур <:aww:1518327799264575590>", "Мур няв :3", "Мяр", "Мяр~ :3", "Мяр ^^", "Мяв (˶>⩊<˶)", "Мяв :3"]
         obrfraza = random.choice(frazy)
 
         await interaction.response.send_message(obrfraza)
@@ -94,3 +94,6 @@ class bya(commands.Cog):
 
 async def setup(bot):
     await bot.add_cog(bya(bot))
+
+# #344feb синій
+# #a81ced фіолетовий
