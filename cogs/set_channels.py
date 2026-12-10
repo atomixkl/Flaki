@@ -1,4 +1,5 @@
 import discord
+import datetime
 from discord.ext import commands
 from discord import app_commands
 from jeisony import set_greetings_channel, канал_привітань, set_guild_log_channel_id, set_report_channel, get_report_channel, лоґ_канал
@@ -26,11 +27,10 @@ class set_channels(commands.Cog):
         if канал:
             if interaction.guild.me:
                 permissions = канал.permissions_for(interaction.guild.me)
-
                 if not permissions.view_channel or not permissions.send_messages:
                     return await interaction.response.send_message(f"У мене немає прав переглядати канал або надсилати повідомлення в {канал.mention}", ephemeral=True)
 
-        guild_id = interaction.guild.id
+        час_футер = datetime.datetime.now(datetime.timezone.utc)    
         canal_id = канал.id if канал else None
 
         if тип.value == "logs":
@@ -46,7 +46,10 @@ class set_channels(commands.Cog):
 
             if канал:
                 if isinstance(lcanal, discord.TextChannel):
-                    embed = discord.Embed(description=f"Було змінено канал для лоґів на {lcanal.mention}", color=discord.Color.from_str("#344feb"))
+                    embed = discord.Embed(title=f"📒 Було змінено канал для лоґів", color=discord.Color.from_str("#ebe23f"), timestamp=час_футер)
+                    embed.add_field(name="Канал", value=lcanal.mention)
+                    embed.add_field(name="Модератор", value=interaction.user.mention)
+                    embed.set_footer(text=f"{interaction.guild.name}")
                     try:
                         await lcanal.send(embed=embed)
                     except discord.Forbidden:
@@ -59,7 +62,10 @@ class set_channels(commands.Cog):
                 try:
                     lcanal = лоґ_канал(interaction.guild)
                     if lcanal:
-                        embed = discord.Embed(description=f"Було змінено канал для привітань на {канал.mention}", color=discord.Color.from_str("#344feb"))
+                        embed = discord.Embed(title=f"📒 Було змінено канал для привітань", color=discord.Color.from_str("#ebe23f"), timestamp=час_футер)
+                        embed.add_field(name="Канал", value=канал.mention)
+                        embed.add_field(name="Модератор", value=interaction.user.mention)
+                        embed.set_footer(text=f"{interaction.guild.name}")
                         await lcanal.send(embed=embed)
                 except discord.Forbidden:
                     pass
@@ -71,7 +77,10 @@ class set_channels(commands.Cog):
                 try:
                     lcanal = лоґ_канал(interaction.guild)
                     if lcanal:
-                        embed = discord.Embed(description=f"Було змінено канал для скарг на {канал.mention}", color=discord.Color.from_str("#344feb"))
+                        embed = discord.Embed(title=f"📒 Було змінено канал для скарг", color=discord.Color.from_str("#ebe23f"), timestamp=час_футер)
+                        embed.add_field(name="Канал", value=канал.mention)
+                        embed.add_field(name="Модератор", value=interaction.user.mention)
+                        embed.set_footer(text=f"{interaction.guild.name}")
                         await lcanal.send(embed=embed)
                 except discord.Forbidden:
                     pass 
@@ -83,13 +92,17 @@ class set_channels(commands.Cog):
                 try:
                     lcanal = лоґ_канал(interaction.guild)
                     if lcanal:
-                        embed = discord.Embed(description=f"Було змінено канал для днів народжень на {канал.mention}", color=discord.Color.from_str("#344feb"))
+                        embed = discord.Embed(title=f"📒 Було змінено канал для днів народжень", color=discord.Color.from_str("#ebe23f"), timestamp=час_футер)
+                        embed.add_field(name="Канал", value=канал.mention)
+                        embed.add_field(name="Модератор", value=interaction.user.mention)
+                        embed.set_footer(text=f"{interaction.guild.name}")
                         await lcanal.send(embed=embed)
                 except discord.Forbidden:
                     pass
 
         if канал:
-            sembed = discord.Embed(description=f"✅ Успішно встановлено канал для {тип.name.lower()}: {канал.mention}", color=discord.Color.from_str("#3feb45"))
+            sembed = discord.Embed(description=f"✅ Успішно встановлено канал для {тип.name.lower()}", color=discord.Color.from_str("#3feb45"))
+            sembed.add_field(name="Канал", value=канал.mention)
             await interaction.response.send_message(embed=sembed, ephemeral=True)
         
         else:
@@ -98,7 +111,9 @@ class set_channels(commands.Cog):
             try:
                 lcanal = лоґ_канал(interaction.guild)
                 if lcanal:
-                    embed = discord.Embed(description=f"Було прибрано канал для {тип.name.lower()}", color=discord.Color.from_str("#344feb"))
+                    embed = discord.Embed(title=f"📒 Було прибрано канал для {тип.name.lower()}", color=discord.Color.from_str("#ebe23f"), timestamp=час_футер)
+                    embed.add_field(name="Модератор", value=interaction.user.mention)
+                    embed.set_footer(text=f"{interaction.guild.name}")
                     await lcanal.send(embed=embed)
             except discord.Forbidden:
                 pass
