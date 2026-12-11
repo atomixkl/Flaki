@@ -65,6 +65,8 @@ GMN_KEY="Your Gemini api key"
 python Flaki.py
 ```
 
+### Important: some commands require administrator permissions to use
+
 (If you don't have any commands, you should reload Discord with Ctrl + R)
 
 
@@ -91,7 +93,7 @@ python Flaki.py
 **4. Improved interactions**
 
 
-### Flaki is built with Python and using built-in Python modules that don't require installation:
+### Flaki is built with Python and uses built-in Python modules that don't require installation:
 
 *   json, zoneinfo, datetime, time, asyncio, os, random, re, urllib.parse
 

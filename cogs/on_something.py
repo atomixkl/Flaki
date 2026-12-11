@@ -85,10 +85,16 @@ class na_shos(commands.Cog):
     @commands.Cog.listener()
     async def on_member_ban(self, сервер: discord.Guild, користувач: discord.User):
         await asyncio.sleep(1)
+        ліміт = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(seconds=10)   
+
+
         try:
             async for проходить in сервер.audit_logs(limit=3, action=discord.AuditLogAction.ban):
-                if проходить.target and проходить.target.id == користувач.id:
+                if проходить.target and проходить.target.id == користувач.id and проходить.created_at >= ліміт:
+                    if проходить.user and проходить.user.id == self.bot.user.id:
+                        return
                     break
+
             else:
                 return
 

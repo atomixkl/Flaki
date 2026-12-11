@@ -62,13 +62,16 @@ class AICog(commands.Cog):
                     print(f"Виникла помилка у {model} при генеруванні повідомлення: {e}")
                 
             if not vdalos or not vidpovid:
-                await interaction.followup.send("Виникла помилка з моделю")
-                return
+                return await interaction.followup.send("Виникла помилка з моделю")
+                
 
             vidpovidabs = vidpovid.choices[0].message.content
 
             if len(vidpovidabs) > 2000:
                 vidpovidabs = vidpovidabs[:1997] + "..."
+
+            if not vidpovidabs:
+                return await interaction.followup.send("Модель не повернула відповідь")
             
             await interaction.followup.send(vidpovidabs)
 

@@ -22,7 +22,7 @@ class birthdays(commands.Cog):
         try:
             datetime.date(2000, місяць, день)
         except ValueError:
-            eembed = discord.Embed(description=f"Не правильно введено дату: {день:02d}.{місяць:02d}", color=discord.Color.from_str("#ebe23f"))
+            embed = discord.Embed(description=f"Не правильно введено дату: {день:02d}.{місяць:02d}", color=discord.Color.from_str("#ebe23f"))
             return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         rn_ts = int(datetime.datetime.now(datetime.timezone.utc).timestamp())
