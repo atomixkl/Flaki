@@ -22,13 +22,16 @@ class set_channels(commands.Cog):
     async def set_channel(self, interaction: discord.Interaction, тип: app_commands.Choice[str], канал: discord.TextChannel | None = None):
 
         if not interaction.user.guild_permissions.administrator:
-            return await interaction.response.send_message("У вас немає прав, щоб використовувати цю команду", ephemeral=True)
+            embed = discord.Embed(description="У вас немає прав, щоб використовувати цю команду", color=discord.Color.from_str("#ebe23f"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         
         if канал:
             if interaction.guild.me:
                 permissions = канал.permissions_for(interaction.guild.me)
                 if not permissions.view_channel or not permissions.send_messages:
-                    return await interaction.response.send_message(f"У мене немає прав переглядати канал або надсилати повідомлення в {канал.mention}", ephemeral=True)
+                    embed = discord.Embed(description=f"У мене немає прав переглядати канал або надсилати повідомлення в {канал.mention}",
+                    color=discord.Color.from_str("#ebe23f"))
+                    return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         час_футер = datetime.datetime.now(datetime.timezone.utc)    
         canal_id = канал.id if канал else None
@@ -37,7 +40,9 @@ class set_channels(commands.Cog):
             if канал:
                 everyonecanal = канал.permissions_for(interaction.guild.default_role)
                 if everyonecanal.view_channel:
-                    return await interaction.response.send_message("Цей канал відкритий для @everyone. Оберіть приватний канал тільки для модераторів", ephemeral=True)
+                    embed = discord.Embed(description="Цей канал відкритий для @everyone. Оберіть приватний канал тільки для модераторів",
+                    color=discord.Color.from_str("#ebe23f"))
+                    return await interaction.response.send_message(embed=embed, ephemeral=True)
                 
             set_guild_log_channel_id(interaction.guild.id, canal_id)
 

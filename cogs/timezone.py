@@ -36,11 +36,13 @@ class timezone(commands.Cog):
     async def get_timezone(self, interaction: discord.Interaction):
 
         if not interaction.user.guild_permissions.administrator:
-            return await interaction.response.send_message("Ви немаєте прав, щоб застосовувати цю команду", ephemeral=True)
+            embed = discord.Embed(description="Ви немаєте прав, щоб застосовувати цю команду", color=discord.Color.from_str("#ebe23f"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         часовий_пояс = get_guild_timezone(interaction.guild.id)
         час = datetime.now(ZoneInfo(часовий_пояс)).strftime("%H:%M")
-        await interaction.response.send_message(f"Часовий пояс на сервері: {часовий_пояс}. Зараз: {час}", ephemeral=True)
+        tembed = discord.Embed(description=f"Часовий пояс на сервері: {часовий_пояс}. Зараз: {час}", color=discord.Color.from_str("#ebe23f"))
+        await interaction.response.send_message(embed=tembed, ephemeral=True)
 
 
 async def setup(bot):

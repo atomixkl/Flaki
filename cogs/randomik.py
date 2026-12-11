@@ -23,7 +23,8 @@ class randomik(commands.Cog):
     async def rnumber(self, interaction: discord.Interaction, від: int, до: int, приховано: bool = False):
         try:
             if від > до:
-                return await interaction.response.send_message("Початкове число повинно бути менше за кінцеве", ephemeral=True)
+                embed = discord.Embed(description="Початкове число повинно бути менше за кінцеве", color=discord.Color.from_str("#ebe23f"))
+                return await interaction.response.send_message(embed=embed, ephemeral=True)
 
             rnum = random.randint(від, до)
             embed = discord.Embed(title=f"Випало число: {rnum}!", color=discord.Color.from_str("#a81ced")).set_footer(text="♾️ Обирання рандомного числа")

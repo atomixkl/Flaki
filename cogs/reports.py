@@ -17,19 +17,23 @@ class reports(commands.Cog):
         await interaction.response.defer(ephemeral=True)
 
         if користувач.id == interaction.user.id:
-            return await interaction.followup.send("Не можна надіслати скаргу на самого себе", ephemeral=True)
+            embed = discord.Embed(description=f"Не можна надіслати скаргу на самого себе", color=discord.Color.from_str("#ebe23f"))
+            return await interaction.followup.send(embed=embed, ephemeral=True)
         
         if користувач.bot:
-            return await interaction.followup.send("Не можна надіслати скаргу на бота", ephemeral=True)
+            embed = discord.Embed(description=f"Не можна надіслати скаргу на бота", color=discord.Color.from_str("#ebe23f"))
+            return await interaction.followup.send(embed=embed, ephemeral=True)
         
 
         canal_id = get_report_channel(interaction.guild.id)
         if canal_id is None:
-            return await interaction.followup.send("""На цьому сервері не налаштований канал для репортів. Адміністратор може налаштувати за допомогою /set_report_channel.""", ephemeral=True)
+            embed = discord.Embed(description="На цьому сервері не налаштований канал для репортів. Адміністратор може налаштувати за допомогою /set_channel", color=discord.Color.from_str("#ebe23f"))
+            return await interaction.followup.send(embed=embed, ephemeral=True)
         
         report_canal = interaction.guild.get_channel(canal_id)
         if not isinstance(report_canal, discord.TextChannel):
-            return await interaction.followup.send("Налаштований канал репортів не знайдено або він більше не є текстовим каналом.", ephemeral=True)
+            embed = discord.Embed(description=f"Налаштований канал репортів не знайдено або він більше не є текстовим каналом.", color=discord.Color.from_str("#ebe23f"))
+            return await interaction.followup.send(embed=embed, ephemeral=True)
 
         час_футер = datetime.datetime.now(datetime.timezone.utc)    
 
@@ -50,7 +54,8 @@ class reports(commands.Cog):
                 files.append(file)
                 embed.set_image(url=f"attachment://{file.filename}")
             else:
-                return await interaction.followup.send("Доказ має бути зображенням (PNG, JPG, WEBP тощо).", ephemeral=True)
+                embed = discord.Embed(description="Доказ має бути зображенням (PNG, JPG, WEBP тощо)", color=discord.Color.from_str("#ebe23f"))
+                return await interaction.followup.send(embed=embed, ephemeral=True)
 
         try:
             await report_canal.send(embed=embed, files=files)
@@ -60,7 +65,8 @@ class reports(commands.Cog):
         except discord.HTTPException:
             return await interaction.followup.send("Не вдалося надіслати скаргу через помилку Discord api", ephemeral=True)
 
-        await interaction.followup.send("✅ Успішно надіслано скаргу модераторам", ephemeral=True)
+        sembed = discord.Embed(description="✅ Успішно надіслано скаргу модераторам", color=discord.Color.from_str("#3feb45"))
+        await interaction.followup.send(embed=sucembed, ephemeral=True)
 
 
 
@@ -68,3 +74,5 @@ async def setup(bot):
     await bot.add_cog(reports(bot))
 
 # #eb8a3f Помаранчевий
+# #ebe23f жовтий
+# #3feb45 зелений
