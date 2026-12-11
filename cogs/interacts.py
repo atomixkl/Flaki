@@ -17,7 +17,8 @@ class vzajemodiji(commands.Cog):
         "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/08/b9/k84sjhgxKTXRUp.gif",
         "https://static2.klipy.com/ii/4e7bea9f7a3371424e6c16ebc93252fe/dd/91/vY7gLrEOuvxg.gif",
         "https://nekos.best/api/v2/hug/4619bde0-9f22-4010-a58a-d6a4cb8d12a4.gif",
-        "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/a6/5b/024vVAokiCm3He.gif"
+        "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/a6/5b/024vVAokiCm3He.gif",
+        "https://nekos.best/api/v2/hug/65eb2602-d986-417a-9422-ff1319d4b324.gif"
 
 
         ]
@@ -66,7 +67,8 @@ class vzajemodiji(commands.Cog):
         "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/51/1d/Dfvpu8dfu7pCnJ.gif",
         "https://cdn.discordapp.com/attachments/1335157147130003532/1578844352288129044/TwsfTSjrvDHltPFe.gif",
         "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/d7/59/1JDj9Gxaj0E1JdweHPR.gif",
-        "https://cdn.discordapp.com/attachments/1393267430876512266/1571593199154368692/tokyo-mew-mew-anime-cat-pat.gif"
+        "https://cdn.discordapp.com/attachments/1393267430876512266/1571593199154368692/tokyo-mew-mew-anime-cat-pat.gif",
+        "https://cdn.discordapp.com/attachments/1329369053696888843/1452244172223418439/Happy_headpats.gif"
 
 
         ]
@@ -83,11 +85,10 @@ class vzajemodiji(commands.Cog):
     async def kiss(self, interaction: discord.Interaction, користувач: discord.Member):
 
         gifky = [
-        "https://cdn.discordapp.com/attachments/1393267430876512266/1571593228766023761/a6e2562a699988c1.gif",
         "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/40/91/pfS7SfsHvg4s.gif",
         "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/25/4f/XTipzxtbQ0pOI.gif",
-        "https://cdn.discordapp.com/attachments/1305201540973199412/1571595564552945834/GmQNeBZ4hK6X.gif"
-
+        "https://cdn.discordapp.com/attachments/1393267430876512266/1580532452815011840/furryrfks.gif",
+        "https://cdn.discordapp.com/attachments/1393267430876512266/1580949818547773460/cyomchik.gif"
 
         ]
 

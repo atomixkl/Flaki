@@ -30,7 +30,7 @@ class timezone(commands.Cog):
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
     
-    @app_commands.command(name="get_timezone", description="Отримайте часовий пояс на сервері")
+    @app_commands.command(name="timezone", description="Отримайте часовий пояс на сервері")
     @app_commands.guild_only()
     @app_commands.default_permissions(administrator=True)
     async def get_timezone(self, interaction: discord.Interaction):

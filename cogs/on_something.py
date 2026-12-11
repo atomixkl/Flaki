@@ -3,7 +3,7 @@ import asyncio
 import datetime
 from discord.ext import commands
 from discord import app_commands
-from jeisony import лоґ_канал, set_greetings_channel, канал_привітань
+from jeisony import лоґ_канал, set_greetings_channel, канал_привітань, remove_user_birthday, update_user_activity
 
 class na_shos(commands.Cog):
     def __init__(self, bot):
@@ -20,6 +20,14 @@ class na_shos(commands.Cog):
                 await canal.send(f"Вітаємо {користувач.mention} на сервері! :3")
             except (discord.Forbidden, discord.NotFound):
                 pass
+
+    @commands.Cog.listener()
+    async def on_message(self, message: discord.Message):
+        if message.author.bot or message.guild is None:
+            return
+
+        now_ts = int(datetime.datetime.now(datetime.timezone.utc).timestamp())
+        update_user_activity(message.guild.id, message.author.id, now_ts)
 
 
     @commands.Cog.listener()
@@ -116,6 +124,8 @@ class na_shos(commands.Cog):
     async def on_member_remove(self, користувач: discord.Member):
 
         сервер = користувач.guild
+
+        remove_user_birthday(користувач.guild.id, користувач.id)
 
         await asyncio.sleep(1)
 

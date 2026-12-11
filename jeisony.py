@@ -310,9 +310,87 @@ def канал_днів_народження(guild: discord.Guild | None) -> dis
         return None
 
     val = get_guild_config(guild.id).get("birthdays_channel_id")
-    channel_id = int(val) if not isinstance(val, bool) and isinstance(val, int) else None
+    channel_id = val if isinstance(val, int) and not isinstance(val, bool) else None
     if not channel_id:
         return None
 
     channel = guild.get_channel(channel_id)
     return channel if isinstance(channel, discord.TextChannel) else None
+
+BIRTHDAYS_F = "birthdays.json"
+birthdays_data: dict = load_json(BIRTHDAYS_F, {})
+
+
+def bday_guild(guild_id: int) -> dict:
+    guilds = birthdays_data.setdefault("guilds", {})
+    if not isinstance(guilds, dict):
+        guilds = {}
+        birthdays_data["guilds"] = guilds
+
+    gid = str(guild_id)
+    g = guilds.get(gid)
+    if not isinstance(g, dict):
+        g = {}
+        guilds[gid] = g
+    return g
+
+
+def set_user_birthday(guild_id: int, user_id: int, день: int, місяць: int, last_active: int | None = None) -> None:
+
+    g = bday_guild(guild_id)
+    uid = str(user_id)
+    old_entry = g.get(uid)
+    old_active = old_entry.get("last_active") if isinstance(old_entry, dict) else None
+
+    g[uid] = {
+        "day": день,
+        "month": місяць,
+        "last_active": last_active if last_active is not None else old_active}
+    save_json(BIRTHDAYS_F, birthdays_data)
+
+
+def remove_user_birthday(guild_id: int, user_id: int) -> bool:
+    g = bday_guild(guild_id)
+    uid = str(user_id)
+    if uid in g:
+        del g[uid]
+        save_json(BIRTHDAYS_F, birthdays_data)
+        return True
+    return False
+
+
+def get_guild_birthdays(guild_id: int) -> dict[str, dict]:
+    g = bday_guild(guild_id)
+    return {uid: info for uid, info in g.items() if isinstance(info, dict)}
+
+
+def update_user_activity(guild_id: int, user_id: int, ts: int, min_interval: int = 86400) -> None:
+    g = bday_guild(guild_id)
+    uid = str(user_id)
+    entry = g.get(uid)
+    if not isinstance(entry, dict):
+        return
+
+    old_ts = entry.get("last_active")
+    if isinstance(old_ts, (int, float)) and not isinstance(old_ts, bool):
+        if ts - old_ts < min_interval:
+            return
+
+    entry["last_active"] = ts
+    save_json(BIRTHDAYS_F, birthdays_data)
+
+def set_last_birthday_greeted(guild_id: int, date_str: str) -> None:
+    greeted = birthdays_data.setdefault("last_greeted", {})
+    if not isinstance(greeted, dict):
+        greeted = {}
+        birthdays_data["last_greeted"] = greeted
+    greeted[str(guild_id)] = date_str
+    save_json(BIRTHDAYS_F, birthdays_data)
+
+
+def get_last_birthday_greeted(guild_id: int) -> str | None:
+    greeted = birthdays_data.get("last_greeted")
+    if not isinstance(greeted, dict):
+        return None
+    val = greeted.get(str(guild_id))
+    return val if isinstance(val, str) else None
