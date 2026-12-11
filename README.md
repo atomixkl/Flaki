@@ -45,7 +45,7 @@
 2. Next after creating a bot, go to the "Installation" tab in overview menu
 3. Disable "User install" and in scopes with application.commands select "bot", after that in permissions select "Administrator"
 4. Copy "Install link"
-5. In "Bot" section reset the token and copy it
+5. In "Bot" section turn on "Presence Intent", "Server Members Intent", "Message Content Intent" and reset the token after that copy it
 6. For AI go to [Google AI Studio](https://aistudio.google.com/api-keys) and create api key
 7. Git clone project:
 ```
