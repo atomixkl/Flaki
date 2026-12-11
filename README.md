@@ -10,7 +10,7 @@
 
 * 1.3 Kick
 
-* 1.4 Warn (with customizability), soft warn, clear warns and warn list
+* 1.4 Warn, soft warn, clear warns and warn list
 
 * 1.5 Timeout
 
@@ -42,7 +42,7 @@
 
 ## How to try:
 1. Create a bot in [Discord Developer Portal](https://discord.com/developers/home) with "New application"
-2. Next after creating a bot, go to the "Installation" in overview menu
+2. Next after creating a bot, go to the "Installation" tab in overview menu
 3. Disable "User install" and in scopes with application.commands select "bot", after that in permissions select "Administrator"
 4. Copy "Install link"
 5. In "Bot" section reset the token and copy it
@@ -80,7 +80,7 @@ python Flaki.py
 * Important: reports and logs channels should be for moderators only 
 
 
-### Future features for bot:
+### Planned features for bot:
 
 **1. Counting game**
 
@@ -88,7 +88,10 @@ python Flaki.py
 
 **3. Reminders**
 
-### Flaki is built with Python programming language and also using built-in Python modules that don't require installation:
+**4. Improved interactions**
+
+
+### Flaki is built with Python and using built-in Python modules that don't require installation:
 
 *   json, zoneinfo, datetime, time, asyncio, os, random, re, urllib.parse
 
