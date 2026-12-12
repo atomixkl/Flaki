@@ -64,13 +64,13 @@ class reports(commands.Cog):
 
         except discord.Forbidden:
             embed = discord.Embed(description="❌ У мене немає прав, щоб надіслати повідомлення", color=discord.Color.from_str("#ed3326"))
-            return await interaction.response.send_message(embed=embed, ephemeral=True)
+            return await interaction.followup.send(embed=embed, ephemeral=True)
         except discord.HTTPException:
             embed = discord.Embed(description="❌ Не вдалося надіслати скаргу через помилку Discord API", color=discord.Color.from_str("#ed3326"))
-            return await interaction.response.send_message(embed=embed, ephemeral=True)
+            return await interaction.followup.send(embed=embed, ephemeral=True)
 
         sembed = discord.Embed(description="✅ Успішно надіслано скаргу модераторам", color=discord.Color.from_str("#3feb45"))
-        await interaction.followup.send(embed=sucembed, ephemeral=True)
+        await interaction.followup.send(embed=sembed, ephemeral=True)
 
 
 
