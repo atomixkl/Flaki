@@ -22,7 +22,7 @@ class birthdays(commands.Cog):
         try:
             datetime.date(2000, місяць, день)
         except ValueError:
-            embed = discord.Embed(description=f"Не правильно введено дату: {день:02d}.{місяць:02d}", color=discord.Color.from_str("#ebe23f"))
+            embed = discord.Embed(description=f"⚠️ Не правильно введено дату: {день:02d}.{місяць:02d}", color=discord.Color.from_str("#e8cb38"))
             return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         rn_ts = int(datetime.datetime.now(datetime.timezone.utc).timestamp())
@@ -94,7 +94,7 @@ class birthdays(commands.Cog):
     async def birthday_remove(self, interaction: discord.Interaction):
         дні_народження = get_guild_birthdays(interaction.guild.id)
         if str(interaction.user.id) not in дні_народження:
-            embed = discord.Embed(description="У вас ще не встановлено день народження", color=discord.Color.from_str("#ebe23f"))
+            embed = discord.Embed(description="⚠️ У вас ще не встановлено день народження", color=discord.Color.from_str("#e8cb38"))
             return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         remove_user_birthday(interaction.guild.id, interaction.user.id)
@@ -109,3 +109,11 @@ class birthdays(commands.Cog):
 
 async def setup(bot):
     await bot.add_cog(birthdays(bot))
+
+# #ed3326 Червоний
+# #eb8a3f Помаранчевий
+# #e8cb38 Жовтий
+# #3feb45 Зелений
+# #344feb Cиній
+# #a81ced Фіолетовий
+# #e4477c Рожевий

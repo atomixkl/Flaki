@@ -17,7 +17,7 @@ class storinky(discord.ui.View):
 
     def plusembed(self):
         return discord.Embed(title=self.title, description=self.сторінки[self.index],
-        color=discord.Color.from_str("#3feb45")).set_footer(text=f"{self.сервер} • Сторінка {self.index + 1}/{len(self.сторінки)}")
+        color=discord.Color.from_str("#344feb")).set_footer(text=f"{self.сервер} • Сторінка {self.index + 1}/{len(self.сторінки)}")
 
     @discord.ui.button(label="◀", style=discord.ButtonStyle.secondary)
     async def nazad(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -69,27 +69,35 @@ class moderacija(commands.Cog):
     async def ban(self, interaction: discord.Interaction, користувач: discord.User, причина: str | None = None, приховано: bool = False):
 
         if not interaction.user.guild_permissions.ban_members:
-            return await interaction.response.send_message("Ви не маєте прав, щоб забанити цього користувача", ephemeral=True)
+            embed = discord.Embed(description="❌ Ви не маєте прав, щоб банити користувачів", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         
         if користувач.id == interaction.guild.owner_id:
-            return await interaction.response.send_message("Я не можу видати бан власнику сервера", ephemeral=True)
+            embed = discord.Embed(description="❌ Я не можу видати бан власнику сервера", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if користувач.id == interaction.user.id:
-            return await interaction.response.send_message("Не можна банити самого себе", ephemeral=True)
+            embed = discord.Embed(description="❌ Не можна банити самого себе", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if not interaction.guild.me.guild_permissions.ban_members:
-            return await interaction.response.send_message("У мене недостатньо прав, щоб видавати бан", ephemeral=True)
+            embed = discord.Embed(description="❌ У мене недостатньо прав, щоб видавати бан", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         людина = interaction.guild.get_member(користувач.id)
         if людина is not None:
             if людина.guild_permissions.administrator:
-                return await interaction.response.send_message("Я не можу видати бан адміністратору сервера", ephemeral=True)
+                embed = discord.Embed(description="❌ Я не можу видати бан адміністратору сервера", color=discord.Color.from_str("#ed3326"))
+                return await interaction.response.send_message(embed=embed, ephemeral=True)
 
             if (людина.top_role >= interaction.user.top_role and interaction.user != interaction.guild.owner):
-                return await interaction.response.send_message("Не можна банити користувача, що має роль на тому ж рівні або вище ніж у вас", ephemeral=True)
+                embed = discord.Embed(description="❌ Не можна банити користувача, що має роль на тому ж рівні або вище ніж у вас",
+                color=discord.Color.from_str("#ed3326"))
+                return await interaction.response.send_message(embed=embed, ephemeral=True)
         
             if людина.top_role >= interaction.guild.me.top_role:
-                return await interaction.response.send_message("Я не можу забанити цю людину, бо її роль на рівні моєї або вища", ephemeral=True)  
+                embed = discord.Embed(description="❌ Я не можу забанити цю людину, бо її роль на рівні моєї або вища", color=discord.Color.from_str("#ed3326"))
+                return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         причина = причина or "Не вказано"
         try:
@@ -98,9 +106,11 @@ class moderacija(commands.Cog):
             remove_tempban(interaction.guild.id, користувач.id)
 
         except discord.Forbidden:
-            return await interaction.response.send_message("Недостатньо прав для видачі бану", ephemeral=True)
+            embed = discord.Embed(description="❌ У мене немає прав, щоб видавати бани", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         except discord.HTTPException:
-            return await interaction.response.send_message("Не вдалося забанити користувача", ephemeral=True)
+            embed = discord.Embed(description="❌ Не вдалося забанити користувача через помилку Discord API", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         
         lcanal = лоґ_канал(interaction.guild)
         if lcanal:
@@ -134,23 +144,29 @@ class moderacija(commands.Cog):
     async def unban(self, interaction: discord.Interaction, id_користувача: str, приховано: bool = False):
 
         if not interaction.user.guild_permissions.ban_members:
-            return await interaction.response.send_message("Ви не маєте прав, щоб прибирати бани", ephemeral=True)
+            embed = discord.Embed(description="❌ Ви не маєте прав, щоб прибирати бани", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if not interaction.guild.me.guild_permissions.ban_members:
-            return await interaction.response.send_message("У мене недостатньо прав, щоб прибирати бан", ephemeral=True)
+            embed = discord.Embed(description="❌ У мене недостатньо прав, щоб прибирати бан", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         try:
             usrid = discord.Object(id=int(id_користувача))
             await interaction.guild.unban(usrid, reason=f"Зняв {interaction.user} (ID: {interaction.user.id})")
 
         except ValueError:
-            return await interaction.response.send_message("Неправильно введений ID (повинні бути тільки цифри)", ephemeral=True)
+            embed = discord.Embed(description="⚠️ Неправильно введений ID (повинні бути тільки цифри)", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         except discord.NotFound:
-            return await interaction.response.send_message("Користувача немає в бані на цьому сервері", ephemeral=True)
+            embed = discord.Embed(description="⚠️ Користувача немає в бані на цьому сервері", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         except discord.Forbidden:
-            return await interaction.response.send_message("У мене немає прав, аби розбанювати учасників", ephemeral=True)
+            embed = discord.Embed(description="❌ У мене немає прав, аби розбанювати учасників", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         except discord.HTTPException:
-            return await interaction.response.send_message("Щось пішло не так", ephemeral=True)
+            embed = discord.Embed(description="❌ Не вдалося зняти бан через помилку Discord API", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         remove_tempban(interaction.guild.id, usrid.id)
 
@@ -166,7 +182,8 @@ class moderacija(commands.Cog):
     async def fakeban(self, interaction: discord.Interaction, користувач: discord.Member, причина: str | None = None):
 
         if not interaction.user.guild_permissions.ban_members:
-            return await interaction.response.send_message("Ви не маєте прав, щоб виконати цю команду", ephemeral=True)
+            embed = discord.Embed(description="❌ Ви не маєте прав, щоб виконати цю команду", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         opys = f"🔨 {користувач.mention} були забанені"
         if причина:
@@ -183,39 +200,50 @@ class moderacija(commands.Cog):
     async def tempban(self, interaction: discord.Interaction, користувач: discord.User, час: str, причина: str | None = None, приховано: bool = False):
 
         if not interaction.user.guild_permissions.ban_members:
-            return await interaction.response.send_message("Ви не маєте прав, щоб забанити цього користувача", ephemeral=True)
+            embed = discord.Embed(description="❌ Ви не маєте прав, щоб забанити цього користувача", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         
         if користувач.id == interaction.guild.owner_id:
-            return await interaction.response.send_message("Я не можу видати бан власнику сервера", ephemeral=True)
+            embed = discord.Embed(description="❌ Я не можу видати бан власнику сервера", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if користувач.id == interaction.user.id:
-            return await interaction.response.send_message("Не можна банити самого себе", ephemeral=True)
+            embed = discord.Embed(description="❌ Не можна банити самого себе", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if not interaction.guild.me.guild_permissions.ban_members:
-            return await interaction.response.send_message("У мене недостатньо прав, щоб видавати бан", ephemeral=True)
+            embed = discord.Embed(description="❌ У мене недостатньо прав, щоб видавати бан", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         людина = interaction.guild.get_member(користувач.id)
         if людина is not None:
             if людина.guild_permissions.administrator:
-                return await interaction.response.send_message("Я не можу видати бан адміністратору сервера", ephemeral=True)
+                embed = discord.Embed(description="❌ Я не можу видати бан адміністратору сервера", color=discord.Color.from_str("#ed3326"))
+                return await interaction.response.send_message(embed=embed, ephemeral=True)
 
             if (людина.top_role >= interaction.user.top_role and interaction.user != interaction.guild.owner):
-                return await interaction.response.send_message("Не можна банити користувача, що має роль на тому ж рівні або вище ніж у вас", ephemeral=True)
+                embed = discord.Embed(description="❌ Не можна банити користувача, що має роль на тому ж рівні або вище ніж у вас",
+                color=discord.Color.from_str("#ed3326"))
+                return await interaction.response.send_message(embed=embed, ephemeral=True)
         
             if людина.top_role >= interaction.guild.me.top_role:
-                return await interaction.response.send_message( "Я не можу забанити цю людину, бо її роль на рівні моєї або вища", ephemeral=True)      
+                embed = discord.Embed(description="❌ Я не можу забанити цю людину, бо її роль на рівні моєї або вища", color=discord.Color.from_str("#ed3326"))
+                return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         match = re.match(r"^(\d+)([smhdy])$", час.lower())
         if not match:
-            return await interaction.response.send_message("Неправильний формат часу. Формати: 30s, 40m, 12h, 30d, 1y", ephemeral=True)
+            embed = discord.Embed(description="⚠️ Неправильний формат часу. Формати: 30s, 40m, 12h, 30d, 1y", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         amount, unit = match.groups()
         seconds = int(amount) * {"s": 1, "m": 60, "h": 3600, "d": 86400, "y": 31536000}[unit]
 
         if seconds <= 0:
-            return await interaction.response.send_message("Час має бути більшим за 0", ephemeral=True)
+            embed = discord.Embed(description="⚠️ Час має бути більшим за 0", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         if seconds > 1825 * 86400:
-            return await interaction.response.send_message("Тимчасовий бан не може перевищувати 5 років", ephemeral=True)
+            embed = discord.Embed(description="⚠️ Тимчасовий бан не може перевищувати 5 років", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         причина = причина or "Не вказана" 
 
@@ -224,9 +252,11 @@ class moderacija(commands.Cog):
         try:
             await interaction.guild.ban(користувач, reason=f"Видав {interaction.user} (ID: {interaction.user.id}) за {причина}"[:512])
         except discord.Forbidden:
-            return await interaction.response.send_message("Недостатньо прав для видачі бану", ephemeral=True)
+            embed = discord.Embed(description="❌ Недостатньо прав для видачі бану", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         except discord.HTTPException:
-            return await interaction.response.send_message("Не вдалося забанити користувача", ephemeral=True)
+            embed = discord.Embed(description="❌ Не вдалося забанити користувача через помилку Discord API", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         add_tempban(guild_id=interaction.guild.id, user_id=користувач.id, expires_at=expires_at, reason=причина, moderator_id=interaction.user.id,
         user_name=користувач.name, moderator_name=interaction.user.name)
@@ -264,11 +294,13 @@ class moderacija(commands.Cog):
     async def tempbanlist(self, interaction: discord.Interaction):
 
         if not interaction.user.guild_permissions.ban_members:
-            return await interaction.response.send_message("Ви не маєте прав, щоб переглядати цей список", ephemeral=True)
+            embed = discord.Embed(description="❌ Ви не маєте прав, щоб переглядати цей список", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         active_bans = get_guild_tempbans(interaction.guild.id)
         if not active_bans:
-            return await interaction.response.send_message("На цьому сервері немає активних тимчасових банів", ephemeral=True)
+            embed = discord.Embed(description="⚠️ На цьому сервері немає активних тимчасових банів", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         рядки = []
         for idx, (uid_str, entries) in enumerate(active_bans.items(), start=1):
@@ -305,16 +337,17 @@ class moderacija(commands.Cog):
                 f"Модератор: {mod_khto}\n"
                 f"Закінчується: {закінчується}\n"
                 f"Причина: {причина}\n")
-                
-        try:
-            сторінки = ["\n".join(рядки[i:i + 3]) for i in range(0, len(рядки), 3)]
-            view = storinky(сторінки, f"Активні тимчасові бани на сервері ({len(active_bans)})", сервер=interaction.guild.name)
+        
+        if not рядки:
+            embed = discord.Embed(description="⚠️ На цьому сервері немає активних тимчасових банів", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
-            await interaction.response.send_message(embed=view.plusembed(), view=view, ephemeral=True)
+        сторінки = ["\n".join(рядки[i:i + 3]) for i in range(0, len(рядки), 3)]
+        view = storinky(сторінки, f"Активні тимчасові бани на сервері ({len(active_bans)})", сервер=interaction.guild.name)
 
-        except discord.HTTPException:
-            if not interaction.response.is_done():
-                return await interaction.response.send_message("Щось пішло не так", ephemeral=True)
+        await interaction.response.send_message(embed=view.plusembed(), view=view, ephemeral=True)
+
+
 
 
 
@@ -325,13 +358,16 @@ class moderacija(commands.Cog):
     async def timeout(self, interaction: discord.Interaction, користувач: discord.User, час: str, причина: str | None = None, приховано: bool = False):
 
         if not interaction.user.guild_permissions.moderate_members:
-            return await interaction.response.send_message("Ви не маєте прав, щоб видати таймаут цьому користувачу", ephemeral=True)
+            embed = discord.Embed(description="❌ Ви не маєте прав, щоб видати таймаути", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if користувач.id == interaction.user.id:
-            return await interaction.response.send_message("Не можна видати таймаут самому собі", ephemeral=True)
+            embed = discord.Embed(description="❌ Не можна видати таймаут самому собі", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if not interaction.guild.me.guild_permissions.moderate_members:
-            return await interaction.response.send_message("У мене не достатньо прав, щоб видавати таймаут", ephemeral=True)
+            embed = discord.Embed(description="❌ У мене не достатньо прав, щоб видавати таймаут", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         try:
             людина = interaction.guild.get_member(користувач.id) or await interaction.guild.fetch_member(користувач.id)
@@ -339,28 +375,37 @@ class moderacija(commands.Cog):
             людина = None
 
         if людина is None:
-            return await interaction.response.send_message("Цього користувача немає на сервері", ephemeral=True)
+            embed = discord.Embed(description="⚠️ Цього користувача немає на сервері", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
+
+        if людина.id == interaction.guild.owner_id or людина.guild_permissions.administrator:
+            embed = discord.Embed(description="❌ Я не можу видати таймаут власнику чи адміністратору сервера", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if людина.top_role >= interaction.user.top_role and interaction.user != interaction.guild.owner:
-            return await interaction.response.send_message("Не можна видати таймаут користувачу, що має роль на тому ж рівні або вище ніж у вас", ephemeral=True)
+            embed = discord.Embed(description="❌ Не можна видати таймаут користувачу, що має роль на тому ж рівні або вище ніж у вас",
+            color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         
         if людина.top_role >= interaction.guild.me.top_role:
-            return await interaction.response.send_message("Я не можу видати таймаут користувачу, бо її роль на рівні моєї або вища", ephemeral=True)
-        
-        if людина.id == interaction.guild.owner_id or людина.guild_permissions.administrator:
-            return await interaction.response.send_message("Я не можу видати таймаут власнику чи адміністратору сервера", ephemeral=True)
+            embed = discord.Embed(description="❌ Я не можу видати таймаут користувачу, бо її роль на рівні моєї або вища",
+            color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         match = re.match(r"^(\d+)([smhdy])$", час.lower())
         if not match:
-            return await interaction.response.send_message("Неправильний формат часу. Формати: 30s, 10m, 1h, 1d", ephemeral=True)
+            embed = discord.Embed(description="⚠️ Неправильний формат часу. Формати: 30s, 10m, 1h, 1d", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         amount, unit = match.groups()
         seconds = int(amount) * {"s": 1, "m": 60, "h": 3600, "d": 86400, "y": 31536000}[unit]
 
         if seconds <= 0:
-            return await interaction.response.send_message("Час має бути більшим за 0", ephemeral=True)
+            embed = discord.Embed(description="❌ Час має бути більшим за 0", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         if seconds > 28 * 86400:
-            return await interaction.response.send_message("Таймаут не може перевищувати 28 днів", ephemeral=True)
+            embed = discord.Embed(description="❌ Таймаут не може перевищувати 28 днів", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         тривалість = datetime.timedelta(seconds=seconds)    
         expires_at = time.time() + seconds
@@ -370,10 +415,13 @@ class moderacija(commands.Cog):
             await людина.timeout(тривалість, reason=f"Видав {interaction.user} (ID: {interaction.user.id}) за {причина}"[:512])
             embed = discord.Embed(description=f"🕗 {користувач.mention} отримали таймаут", color=discord.Color.from_str("#eb8a3f"))
             await interaction.response.send_message(embed=embed, ephemeral=приховано)
+
         except discord.Forbidden:
-            return await interaction.response.send_message("Недостатньо прав, щоб видати таймаут", ephemeral=True)
+            embed = discord.Embed(description="❌ У мене немає прав, щоб видавати таймаути", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         except discord.HTTPException:
-            return await interaction.response.send_message("Не вдалося видати таймаут", ephemeral=True)
+            embed = discord.Embed(description="❌ Не вдалося видати таймаут через помилку Discord API", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         
         lcanal = лоґ_канал(interaction.guild)
         if lcanal:
@@ -406,10 +454,12 @@ class moderacija(commands.Cog):
     async def untimeout(self, interaction: discord.Interaction, користувач: discord.Member, приховано: bool = False):
 
         if not interaction.user.guild_permissions.moderate_members:
-            return await interaction.response.send_message("Ви не маєте прав, щоб знімати таймаут", ephemeral=True)
+            embed = discord.Embed(description="❌ Ви не маєте прав, щоб знімати таймаут", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if not interaction.guild.me.guild_permissions.moderate_members:
-            return await interaction.response.send_message("У мене не достатньо прав, щоб знімати таймаут", ephemeral=True)
+            embed = discord.Embed(description="❌ У мене не достатньо прав, щоб знімати таймаут", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         try:
             людина = interaction.guild.get_member(користувач.id) or await interaction.guild.fetch_member(користувач.id)
@@ -417,26 +467,34 @@ class moderacija(commands.Cog):
             людина = None
 
         if людина is None:
-            return await interaction.response.send_message("Цього користувача немає на сервері", ephemeral=True)
+            embed = discord.Embed(description="❌ Цього користувача немає на сервері", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if людина.top_role >= interaction.user.top_role and interaction.user != interaction.guild.owner:
-            return await interaction.response.send_message("Не можна знімати таймаут користувачу, що має роль на тому ж рівні або вище ніж у вас", ephemeral=True)
+            embed = discord.Embed(description="❌ Не можна знімати таймаут користувачу, що має роль на тому ж рівні або вище ніж у вас",
+            color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         
         if людина.top_role >= interaction.guild.me.top_role:
-            return await interaction.response.send_message("Я не можу зняти таймаут користувачу, бо її роль на рівні моєї або вища", ephemeral=True)
+            embed = discord.Embed(description="❌ Я не можу зняти таймаут користувачу, бо її роль на рівні моєї або вища", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         
         if людина.id == interaction.guild.owner_id or людина.guild_permissions.administrator:
-            return await interaction.response.send_message("Я не можу зняти таймаут власнику чи адміністратору сервера", ephemeral=True)
+            embed = discord.Embed(description="❌ Я не можу зняти таймаут власнику чи адміністратору сервера", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if not людина.is_timed_out():
-            return await interaction.response.send_message("Цей користувач не має активного таймауту", ephemeral=True)
+            embed = discord.Embed(description="⚠️ Цей користувач не має активного таймауту", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         try:
             await людина.timeout(None, reason=f"Зняв {interaction.user} (ID: {interaction.user.id})")
             embed = discord.Embed(description=f"✅ Успішно знято таймаут з {людина.mention}", color=discord.Color.from_str("#3feb45"))
             await interaction.response.send_message(embed=embed, ephemeral=приховано)
+
         except discord.HTTPException:
-            return await interaction.response.send_message("Не вдалося зняти таймаут", ephemeral=True)
+            embed = discord.Embed(description="❌ Не вдалося надіслати через помилку Discord API", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         
 
 
@@ -447,13 +505,16 @@ class moderacija(commands.Cog):
     async def kick(self, interaction: discord.Interaction, користувач: discord.User, причина: str | None = None, приховано: bool = False):
 
         if not interaction.user.guild_permissions.kick_members:
-            return await interaction.response.send_message("Ви не маєте прав, щоб викинути цю людину", ephemeral=True)
+            embed = discord.Embed(description="❌ Ви не маєте прав, щоб викинути цю людину", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if користувач.id == interaction.user.id:
-            return await interaction.response.send_message("Не можна викинути самого себе", ephemeral=True)
+            embed = discord.Embed(description="❌ Не можна викинути самого себе", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if not interaction.guild.me.guild_permissions.kick_members:
-            return await interaction.response.send_message("У мене недостатньо прав, щоб викидати користувачів", ephemeral=True)
+            embed = discord.Embed(description="❌ У мене недостатньо прав, щоб викидати користувачів", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         try:
             людина = interaction.guild.get_member(користувач.id) or await interaction.guild.fetch_member(користувач.id)
@@ -461,28 +522,34 @@ class moderacija(commands.Cog):
             людина = None
 
         if людина is None:
-            return await interaction.response.send_message("Цього користувача немає на сервері", ephemeral=True)
+            embed = discord.Embed(description="⚠️ Цього користувача немає на сервері", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if людина.top_role >= interaction.user.top_role and interaction.user != interaction.guild.owner:
-                return await interaction.response.send_message("Не можна викинути користувача, що має роль на тому ж рівні або вище ніж у вас", ephemeral=True)
+            embed = discord.Embed(description="❌ Не можна викинути користувача, що має роль на тому ж рівні або вище ніж у вас", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         
         if людина.top_role >= interaction.guild.me.top_role:
-                return await interaction.response.send_message("Я не можу викинути цього користувача, бо її роль на рівні моєї або вища", ephemeral=True)
+            embed = discord.Embed(description="❌ Я не можу викинути цього користувача, бо її роль на рівні моєї або вища", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         
         if людина.id == interaction.guild.owner_id or людина.guild_permissions.administrator:
-            return await interaction.response.send_message("Я не можу викинути власника чи адміністратора сервера", ephemeral=True)
+            embed = discord.Embed(description="❌ Я не можу викинути власника чи адміністратора сервера", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         причина = причина or "Не вказано"
         
         try:
             await interaction.guild.kick(користувач, reason=f"Видав {interaction.user} (ID: {interaction.user.id}) за {причина}"[:512])
-            embed = discord.Embed(description=f"💨 {користувач.mention} були викинуті зі серверу", color=discord.Color.from_str("#ed3326"))
+            embed = discord.Embed(description=f"🚪 {користувач.mention} були викинуті зі серверу", color=discord.Color.from_str("#ed3326"))
             await interaction.response.send_message(embed=embed, ephemeral=приховано)
 
         except discord.Forbidden:
-            return await interaction.response.send_message("Недостатньо прав, щоб викинути користувача", ephemeral=True)
+            embed = discord.Embed(description="❌ У мене немає прав, щоб викидати користувачів", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         except discord.HTTPException:
-            return await interaction.response.send_message("Не вдалося викинути користувача", ephemeral=True)
+            embed = discord.Embed(description="❌ Не вдалося надіслати через помилку Discord API", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         
         lcanal = лоґ_канал(interaction.guild)
         if lcanal:
@@ -516,25 +583,31 @@ class moderacija(commands.Cog):
         await interaction.response.defer(ephemeral=True)
 
         if not interaction.user.guild_permissions.administrator:
-            return await interaction.followup.send("Ви не маєте прав, щоб масово видаляти повідомлення", ephemeral=True)
+            embed = discord.Embed(description="❌ Ви не маєте прав, щоб масово видаляти повідомлення", color=discord.Color.from_str("#ed3326"))
+            return await interaction.followup.send(embed=embed, ephemeral=True)
 
         if not interaction.guild.me.guild_permissions.manage_messages:
-            return await interaction.followup.send("У мене недостатньо прав, щоб масово видаляти повідомлення", ephemeral=True)
+            embed = discord.Embed(description="❌ У мене недостатньо прав, щоб масово видаляти повідомлення", color=discord.Color.from_str("#ed3326"))
+            return await interaction.followup.send(embed=embed, ephemeral=True)
 
         if кількість_повідомлень < 1 or кількість_повідомлень > 100:
-            return await interaction.followup.send("За раз можна видалити від 1 до 100 повідомлень", ephemeral=True)     
+            embed = discord.Embed(description="⚠️ За раз можна видалити тільки від 1 до 100 повідомлень", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.followup.send(embed=embed, ephemeral=True)
 
         canal = interaction.channel
 
         if canal is None or not hasattr(canal, "purge"):
-            return await interaction.followup.send("На цьому каналі неможливо видаляти повідомлення", ephemeral=True) 
+            embed = discord.Embed(description="❌ На цьому каналі неможливо видаляти повідомлення", color=discord.Color.from_str("#ed3326"))
+            return await interaction.followup.send(embed=embed, ephemeral=True)
         
         try:
             видалено = await canal.purge(limit=кількість_повідомлень)
         except discord.Forbidden:
-            return await interaction.followup.send("Недостатньо прав, щоб видалити повідомлення в цьому каналі", ephemeral=True)
+            embed = discord.Embed(description="❌ У мене немає прав, щоб надіслати повідомлення", color=discord.Color.from_str("#ed3326"))
+            return await interaction.followup.send(embed=embed, ephemeral=True)
         except discord.HTTPException:
-            return await interaction.followup.send("Не вдалося видалити повідомлення", ephemeral=True)
+            embed = discord.Embed(description="❌ Не вдалося надіслати через помилку Discord API", color=discord.Color.from_str("#ed3326"))
+            return await interaction.followup.send(embed=embed, ephemeral=True)
 
         embed = discord.Embed(description=f"🗑️ Успішно видалено повідомлень: {len(видалено)}", color=discord.Color.from_str("#3feb45"))
         await interaction.followup.send(embed=embed, ephemeral=приховано)
@@ -545,8 +618,8 @@ class moderacija(commands.Cog):
 
             час_футер = datetime.datetime.now(datetime.timezone.utc)    
 
-            lembed = discord.Embed(title="Масове видалення повідомлень", description=f"Успішно видалено {len(видалено)} повідомлень в {canal.mention}",
-            color=discord.Color.from_str("#3feb45"), timestamp=час_футер)
+            lembed = discord.Embed(title="🗑️ Масове видалення повідомлень", description=f"Успішно видалено {len(видалено)} повідомлень в {canal.mention}",
+            color=discord.Color.from_str("#344feb"), timestamp=час_футер)
             lembed.add_field(name="Модератор", value=interaction.user.mention, inline=True)
             lembed.set_footer(text=f"{interaction.guild.name}")
 
@@ -558,7 +631,6 @@ class moderacija(commands.Cog):
 
 
 
-
     @app_commands.command(name="warn", description="Видає попередження користувачу")
     @app_commands.describe(користувач="Кому дати варн", причина="Вкажіть через що варн")
     @app_commands.guild_only()
@@ -566,10 +638,12 @@ class moderacija(commands.Cog):
     async def warn(self, interaction: discord.Interaction, користувач: discord.User, причина: str | None = None):
 
         if not interaction.user.guild_permissions.moderate_members:
-            return await interaction.response.send_message("Ви не маєте прав, щоб видавати варни", ephemeral=True)
+            embed = discord.Embed(description="❌ Ви не маєте прав, щоб видавати варни", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if not interaction.guild.me.guild_permissions.moderate_members:
-            return await interaction.response.send_message("У мене недостатньо прав, щоб видавати варни", ephemeral=True) 
+            embed = discord.Embed(description="❌ У мене недостатньо прав, щоб видавати варни", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         try:
             людина = interaction.guild.get_member(користувач.id) or await interaction.guild.fetch_member(користувач.id)
@@ -577,22 +651,29 @@ class moderacija(commands.Cog):
             людина = None
 
         if людина is None:
-            return await interaction.response.send_message("Цього користувача немає на сервері", ephemeral=True)
+            embed = discord.Embed(description="⚠️ Цього користувача немає на сервері", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if людина.top_role >= interaction.guild.me.top_role:
-            return await interaction.response.send_message("Я не можу дати варн цій людині, бо її роль на рівні моєї або вища", ephemeral=True) 
+            embed = discord.Embed(description="❌ Я не можу дати варн цій людині, бо її роль на рівні моєї або вища", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if людина.id == interaction.guild.owner_id or людина.guild_permissions.administrator:
-            return await interaction.response.send_message("Я не можу видати варн власнику чи адміністратору сервера", ephemeral=True)
+            embed = discord.Embed(description="❌ Я не можу видати варн власнику чи адміністратору сервера", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if людина.id == interaction.user.id:
-            return await interaction.response.send_message("Не можна видавати варн самому собі", ephemeral=True)
+            embed = discord.Embed(description="❌ Не можна видавати варн самому собі", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if людина.top_role >= interaction.user.top_role and interaction.user != interaction.guild.owner:
-            return await interaction.response.send_message("Не можна видати варн користувачу, що має роль на тому ж рівні або вище ніж у вас", ephemeral=True)
+            embed = discord.Embed(description="❌ Не можна видати варн користувачу, що має роль на тому ж рівні або вище ніж у вас",
+            color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if людина.bot:
-            return await interaction.response.send_message("Не можна видавати варн боту", ephemeral=True)
+            embed = discord.Embed(description="❌ Не можна видавати варн боту", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         причина = причина or "Не вказана"
         тривалість = datetime.timedelta(hours=6)
@@ -607,9 +688,11 @@ class moderacija(commands.Cog):
             try:
                 await людина.timeout(тривалість, reason=f"Видав {interaction.user} (ID: {interaction.user.id}) за {причина}"[:512])
             except discord.Forbidden:
-                return await interaction.response.send_message("Недостатньо прав, щоб видати таймаут", ephemeral=True)
+                embed = discord.Embed(description="❌ У мене немає прав, щоб видати варн", color=discord.Color.from_str("#ed3326"))
+                return await interaction.response.send_message(embed=embed, ephemeral=True)
             except discord.HTTPException:
-                return await interaction.response.send_message("Не вдалося видати таймаут", ephemeral=True)
+                embed = discord.Embed(description="❌ Не вдалося видати варн через помилку Discord API", color=discord.Color.from_str("#ed3326"))
+                return await interaction.response.send_message(embed=embed, ephemeral=True)
 
             clear_warns(guild_id=interaction.guild.id, user_id=людина.id)
             embed = discord.Embed(description=f"🕗 {людина.mention} отримали таймаут. Варнів: **{warns_c}/{max_warns}**", color=discord.Color.from_str("#eb8a3f"))
@@ -639,7 +722,7 @@ class moderacija(commands.Cog):
             add_warn(guild_id=interaction.guild.id, user_id=людина.id, reason=причина, moderator_id=interaction.user.id, 
             user_name=людина.name, moderator_name=interaction.user.name)
 
-            embed = discord.Embed(description=f"⚠️ {людина.mention} отримали попередження **{warns_c}/{max_warns}**", color=discord.Color.from_str("#ebe23f"))
+            embed = discord.Embed(description=f"⚠️ {людина.mention} отримали попередження **{warns_c}/{max_warns}**", color=discord.Color.from_str("#e8cb38"))
 
         await interaction.response.send_message(embed=embed)
 
@@ -652,10 +735,12 @@ class moderacija(commands.Cog):
     async def clwarn(self, interaction: discord.Interaction, користувач: discord.User, приховано: bool = False):
 
         if not interaction.user.guild_permissions.moderate_members:
-            return await interaction.response.send_message("Ви не маєте прав, щоб прибирати варни", ephemeral=True)
+            embed = discord.Embed(description="❌ Ви не маєте прав, щоб прибирати варни", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if not interaction.guild.me.guild_permissions.moderate_members:
-            return await interaction.response.send_message("У мене недостатньо прав, щоб прибирати варни", ephemeral=True)
+            embed = discord.Embed(description="❌ У мене недостатньо прав, щоб прибирати варни", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         try:
             людина = interaction.guild.get_member(користувач.id) or await interaction.guild.fetch_member(користувач.id)
@@ -663,21 +748,26 @@ class moderacija(commands.Cog):
             людина = None
 
         if людина is None:
-            return await interaction.response.send_message("Цього користувача немає на сервері", ephemeral=True)
+            embed = discord.Embed(description="⚠️ Цього користувача немає на сервері", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if людина.id == interaction.guild.owner_id or людина.guild_permissions.administrator:
-            return await interaction.response.send_message("Власник чи адміністратор сервера не мають варнів", ephemeral=True)
+            embed = discord.Embed(description="⚠️ Власник та адміністратори сервера не мають варнів", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if людина.bot:
-            return await interaction.response.send_message("Боти не мають варнів", ephemeral=True)
+            embed = discord.Embed(description="⚠️ Боти не мають варнів", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if людина.id == interaction.user.id:
-            return await interaction.response.send_message("Не можна прибирати варн самому собі", ephemeral=True)
+            embed = discord.Embed(description="❌ Не можна прибирати варн самому собі", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
 
         current_warns = get_user_warns(interaction.guild.id, людина.id)
         if not current_warns:
-            return await interaction.response.send_message("У цього користувача немає попереджень на цьому сервері", ephemeral=True)
+            embed = discord.Embed(description="⚠️ У цього користувача немає попереджень на цьому сервері", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         clear_warns(interaction.guild.id, людина.id)
 
@@ -693,13 +783,15 @@ class moderacija(commands.Cog):
     async def warnlist(self, interaction: discord.Interaction):
 
         if not interaction.user.guild_permissions.moderate_members:
-            return await interaction.response.send_message("Ви не маєте прав, щоб переглядати цей список", ephemeral=True)
+            embed = discord.Embed(description="❌ Ви не маєте прав, щоб переглядати цей список", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         guild_warns = get_guild_warns(interaction.guild.id)
         max_warns = 3
 
         if not guild_warns:
-            return await interaction.response.send_message("На цьому сервері немає користувачів з активними варнами", ephemeral=True)
+            embed = discord.Embed(description="⚠️ На цьому сервері немає користувачів з активними варнами", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         рядки = []
         for idx, (uid_str, entries) in enumerate(guild_warns.items(), start=1):
@@ -729,15 +821,15 @@ class moderacija(commands.Cog):
                 f"Варнів: **{кількість}/{max_warns}**\n"
                 f"Остання причина: {остання_причина}\n")
 
-        try:
-            сторінки = ["\n".join(рядки[i:i + 5]) for i in range(0, len(рядки), 5)]
-            view = storinky(сторінки, f"Активні варни на сервері ({len(guild_warns)})", сервер=interaction.guild.name)
+        if not рядки:
+            embed = discord.Embed(description="⚠️ На цьому сервері немає користувачів з активними варнами", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
+            
+        сторінки = ["\n".join(рядки[i:i + 5]) for i in range(0, len(рядки), 5)]
+        view = storinky(сторінки, f"Активні варни на сервері ({len(guild_warns)})", сервер=interaction.guild.name)
 
-            await interaction.response.send_message(embed=view.plusembed(), view=view, ephemeral=True)
+        await interaction.response.send_message(embed=view.plusembed(), view=view, ephemeral=True)
 
-        except discord.HTTPException:
-            if not interaction.response.is_done():
-                return await interaction.response.send_message("Щось пішло не так", ephemeral=True)
 
 
 
@@ -748,10 +840,12 @@ class moderacija(commands.Cog):
     async def softwarn(self, interaction: discord.Interaction, користувач: discord.Member, причина: str | None = None):
 
         if not interaction.user.guild_permissions.moderate_members:
-            return await interaction.response.send_message("Ви не маєте прав, щоб видавати варни", ephemeral=True)
+            embed = discord.Embed(description="❌ Ви не маєте прав, щоб видавати варни", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if not interaction.guild.me.guild_permissions.moderate_members:
-            return await interaction.response.send_message("У мене недостатньо прав, щоб видавати варни", ephemeral=True) 
+            embed = discord.Embed(description="❌ У мене недостатньо прав, щоб видавати варни", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         try:
             людина = interaction.guild.get_member(користувач.id) or await interaction.guild.fetch_member(користувач.id)
@@ -759,31 +853,41 @@ class moderacija(commands.Cog):
             людина = None
 
         if людина is None:
-            return await interaction.response.send_message("Цього користувача немає на сервері", ephemeral=True)
+            embed = discord.Embed(description="⚠️ Цього користувача немає на сервері", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if людина.top_role >= interaction.guild.me.top_role:
-            return await interaction.response.send_message("Я не можу дати варн цій людині, бо її роль на рівні моєї або вища", ephemeral=True) 
+            embed = discord.Embed(description="❌ Я не можу дати варн цій людині, бо її роль на рівні моєї або вища", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if людина.id == interaction.guild.owner_id or людина.guild_permissions.administrator:
-            return await interaction.response.send_message("Я не можу видати варн власнику чи адміністратору сервера", ephemeral=True)
+            embed = discord.Embed(description="❌ Я не можу видати варн власнику чи адміністратору сервера", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if людина.id == interaction.user.id:
-            return await interaction.response.send_message("Не можна видавати варн самому собі", ephemeral=True)
+            embed = discord.Embed(description="❌ Не можна видавати варн самому собі", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if людина.top_role >= interaction.user.top_role and interaction.user != interaction.guild.owner:
-            return await interaction.response.send_message("Не можна видати варн користувачу, що має роль на тому ж рівні або вище ніж у вас", ephemeral=True)
+            embed = discord.Embed(description="❌ Не можна видати варн користувачу, що має роль на тому ж рівні або вище ніж у вас",
+            color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if людина.bot:
-            return await interaction.response.send_message("Не можна видавати варн боту", ephemeral=True)
+            embed = discord.Embed(description="❌ Не можна видавати варн боту", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
-        embed = discord.Embed(description=f"⚠️ {користувач.mention} отримали попередження", color=discord.Color.from_str("#ebe23f"))
+        embed = discord.Embed(description=f"⚠️ {користувач.mention} отримали попередження", color=discord.Color.from_str("#e8cb38"))
         await interaction.response.send_message(embed=embed)
 
 
 # #ed3326 Червоний
 # #eb8a3f Помаранчевий
-# #ebe23f Жовтий
+# #e8cb38 Жовтий
 # #3feb45 Зелений
+# #344feb Cиній
+# #a81ced Фіолетовий
+# #e4477c Рожевий
 
 async def setup(bot):
     await bot.add_cog(moderacija(bot))

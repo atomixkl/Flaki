@@ -99,8 +99,13 @@ class vzajemodiji(commands.Cog):
         print(rgif)
         await interaction.response.send_message(content=користувач.mention, embed=embed)
 
-
-# #e4477c рожевий
+# #ed3326 Червоний
+# #eb8a3f Помаранчевий
+# #e8cb38 Жовтий
+# #3feb45 Зелений
+# #344feb Cиній
+# #a81ced Фіолетовий
+# #e4477c Рожевий
 
 async def setup(bot):
     await bot.add_cog(vzajemodiji(bot))

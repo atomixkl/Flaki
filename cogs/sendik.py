@@ -37,10 +37,12 @@ class sendik(commands.Cog):
     hex_колір: str | None = None):
 
         if not interaction.user.guild_permissions.administrator:
-            return await interaction.response.send_message("Ви немаєте прав, аби використовувати цю команду", ephemeral=True)
+            embed = discord.Embed(description="❌ Ви немаєте прав, аби використовувати цю команду", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         if not any([заголовок, опис, назва_поля, текст_поля, футер, зображення]):
-            return await interaction.response.send_message("Треба обрати хоча б один параметр", ephemeral=True)
+            embed = discord.Embed(description="⚠️ Треба обрати хоча б один параметр", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
 
         if hex_колір:
@@ -48,7 +50,8 @@ class sendik(commands.Cog):
             if not hexik.startswith("#"):
                 hexik = f"#{hexik}"
             if not re.fullmatch(r"#[0-9a-fA-F]{6}", hexik):
-                return await interaction.response.send_message("Не правильний формат HEX-коду. Формати: e4477c, #3FEB45", ephemeral=True)
+                embed = discord.Embed(description="⚠️ Не правильний формат HEX-коду. Формати: e4477c, #3FEB45", color=discord.Color.from_str("#e8cb38"))
+                return await interaction.response.send_message(embed=embed, ephemeral=True)
             колір = discord.Color.from_str(hexik)
         else:
             колір = discord.Color.from_str("#7a7fff")
@@ -61,7 +64,8 @@ class sendik(commands.Cog):
 
             parse = urlparse(zahulr)
             if parse.scheme not in ("http", "https") or not parse.netloc or "." not in parse.netloc:
-                return await interaction.response.send_message("Введено неправильне посилання. Приклад: https://discord.com", ephemeral=True)
+                embed = discord.Embed(description="⚠️ Введено неправильне посилання. Приклад: https://discord.com", color=discord.Color.from_str("#e8cb38"))
+                return await interaction.response.send_message(embed=embed, ephemeral=True)
             url_заголовок = zahulr
 
 
@@ -72,13 +76,16 @@ class sendik(commands.Cog):
 
             image_parse = urlparse(image_url)
             if image_parse.scheme not in ("http", "https") or not image_parse.netloc or "." not in image_parse.netloc:
-                return await interaction.response.send_message("Введено неправильне посилання. Приклад: https://discord.com", ephemeral=True)
+                embed = discord.Embed(description="⚠️ Введено неправильне посилання на зображення. Приклад: https://cdn.discordapp.com//attachments/yourimage.jpg",
+                color=discord.Color.from_str("#e8cb38"))
+                return await interaction.response.send_message(embed=embed, ephemeral=True)
             зображення = image_url
 
 
 
         if назва_поля and not текст_поля or текст_поля and not назва_поля:
-            return await interaction.response.send_message("Ви не вказали назву поля чи текст поля", ephemeral=True)
+            embed = discord.Embed(description="⚠️ Ви не вказали назву поля чи текст поля", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         
 
         try:
@@ -94,9 +101,11 @@ class sendik(commands.Cog):
             await interaction.channel.send(embed=embed)
 
         except discord.Forbidden:
-            return await interaction.response.send_message("У мене немає прав, щоб надіслати повідомлення", ephemeral=True)
+            embed = discord.Embed(description="❌ У мене немає прав, щоб надіслати повідомлення", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         except discord.HTTPException:
-            return await interaction.response.send_message("Щось пішло не так", ephemeral=True)
+            embed = discord.Embed(description="❌ Не вдалося надіслати через помилку Discord API", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         sembed = discord.Embed(description="✅ Успішно надіслано ембед", color=discord.Color.from_str("#3feb45"))
         await interaction.response.send_message(embed=sembed, ephemeral=True)
@@ -105,3 +114,11 @@ class sendik(commands.Cog):
 
 async def setup(bot):
     await bot.add_cog(sendik(bot))
+
+# #ed3326 Червоний
+# #eb8a3f Помаранчевий
+# #e8cb38 Жовтий
+# #3feb45 Зелений
+# #344feb Cиній
+# #a81ced Фіолетовий
+# #e4477c Рожевий

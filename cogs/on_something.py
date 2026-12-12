@@ -241,5 +241,10 @@ class na_shos(commands.Cog):
 async def setup(bot):
     await bot.add_cog(na_shos(bot))
 
-# #344feb синій
-# #a81ced фіолетовий
+# #ed3326 Червоний
+# #eb8a3f Помаранчевий
+# #e8cb38 Жовтий
+# #3feb45 Зелений
+# #344feb Cиній
+# #a81ced Фіолетовий
+# #e4477c Рожевий

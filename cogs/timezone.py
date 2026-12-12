@@ -16,12 +16,14 @@ class timezone(commands.Cog):
     async def set_timezone(self, interaction: discord.Interaction, часовий_пояс: str):
 
         if not interaction.user.guild_permissions.administrator:
-            return await interaction.response.send_message("Ви немаєте прав, щоб застосовувати цю команду", ephemeral=True)
+            embed = discord.Embed(description="❌ Ви немаєте прав, щоб застосовувати цю команду", color=discord.Color.from_str("#ed3326"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         чистийчп = часовий_пояс.strip()
 
         if not is_valid_timezone(чистийчп):
-            return await interaction.response.send_message("Введено не правильний часовий пояс. Приклад: Континент/Столиця", ephemeral=True)
+            embed = discord.Embed(description="⚠️ Введено не правильний часовий пояс. Приклад: Континент/Столиця", color=discord.Color.from_str("#e8cb38"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
         
         час = datetime.now(ZoneInfo(чистийчп)).strftime("%H:%M")
         set_guild_timezone(interaction.guild.id, чистийчп)
@@ -36,14 +38,22 @@ class timezone(commands.Cog):
     async def get_timezone(self, interaction: discord.Interaction):
 
         if not interaction.user.guild_permissions.administrator:
-            embed = discord.Embed(description="Ви немаєте прав, щоб застосовувати цю команду", color=discord.Color.from_str("#ebe23f"))
+            embed = discord.Embed(description="❌ Ви немаєте прав, щоб застосовувати цю команду", color=discord.Color.from_str("#ed3326"))
             return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         часовий_пояс = get_guild_timezone(interaction.guild.id)
         час = datetime.now(ZoneInfo(часовий_пояс)).strftime("%H:%M")
-        tembed = discord.Embed(description=f"Часовий пояс на сервері: {часовий_пояс}. Зараз: {час}", color=discord.Color.from_str("#ebe23f"))
+        tembed = discord.Embed(description=f"Часовий пояс на сервері: {часовий_пояс}. Зараз: {час}", color=discord.Color.from_str("#344feb"))
         await interaction.response.send_message(embed=tembed, ephemeral=True)
 
 
 async def setup(bot):
     await bot.add_cog(timezone(bot))
+
+# #ed3326 Червоний
+# #eb8a3f Помаранчевий
+# #e8cb38 Жовтий
+# #3feb45 Зелений
+# #344feb Cиній
+# #a81ced Фіолетовий
+# #e4477c Рожевий

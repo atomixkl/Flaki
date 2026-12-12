@@ -62,7 +62,7 @@ class AICog(commands.Cog):
                     print(f"Виникла помилка у {model} при генеруванні повідомлення: {e}")
                 
             if not vdalos or not vidpovid:
-                embed = discord.Embed(description="Виникла помилка з моделю", color=discord.Color.from_str("#ebe23f"))
+                embed = discord.Embed(description="⛔ Виникла помилка з моделю", color=discord.Color.from_str("#ed3326"))
                 return await interaction.followup.send(embed=embed, ephemeral=True)
                 
 
@@ -72,7 +72,7 @@ class AICog(commands.Cog):
                 vidpovidabs = vidpovidabs[:1997] + "..."
 
             if not vidpovidabs:
-                embed = discord.Embed(description="Модель не повернула відповідь", color=discord.Color.from_str("#ebe23f"))
+                embed = discord.Embed(description="⛔ Модель не повернула відповідь", color=discord.Color.from_str("#ed3326"))
                 return await interaction.followup.send(embed=embed, ephemeral=True)
             
             await interaction.followup.send(vidpovidabs)
@@ -82,3 +82,11 @@ class AICog(commands.Cog):
 
 async def setup(bot):
     await bot.add_cog(AICog(bot))
+
+# #ed3326 Червоний
+# #eb8a3f Помаранчевий
+# #e8cb38 Жовтий
+# #3feb45 Зелений
+# #344feb Cиній
+# #a81ced Фіолетовий
+# #e4477c Рожевий

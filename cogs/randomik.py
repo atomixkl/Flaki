@@ -21,16 +21,15 @@ class randomik(commands.Cog):
     @app_commands.command(name="rnumber", description="Отримайте рандомне число")
     @app_commands.describe(від="Від якого числа обрати", до="До якого обрати", приховано="Можете застосувати команду приватно")
     async def rnumber(self, interaction: discord.Interaction, від: int, до: int, приховано: bool = False):
-        try:
-            if від > до:
-                embed = discord.Embed(description="Початкове число повинно бути менше за кінцеве", color=discord.Color.from_str("#ebe23f"))
-                return await interaction.response.send_message(embed=embed, ephemeral=True)
+        
+        if від > до:
+            embed = discord.Embed(description="Початкове число повинно бути менше за кінцеве", color=discord.Color.from_str("#eb8a3f"))
+            return await interaction.response.send_message(embed=embed, ephemeral=True)
 
-            rnum = random.randint(від, до)
-            embed = discord.Embed(title=f"Випало число: {rnum}!", color=discord.Color.from_str("#a81ced")).set_footer(text="♾️ Обирання рандомного числа")
-            await interaction.response.send_message(embed=embed, ephemeral=приховано)
-        except discord.HTTPException:
-            return await interaction.response.send_message("Щось пішло не так", ephemeral=True)
+        rnum = random.randint(від, до)
+        embed = discord.Embed(title=f"Випало число: {rnum}!", color=discord.Color.from_str("#a81ced")).set_footer(text="♾️ Обирання рандомного числа")
+        await interaction.response.send_message(embed=embed, ephemeral=приховано)
+
 
 
     @app_commands.command(name="8ball", description="Запитайте пораду у магічної кулі")
@@ -57,6 +56,7 @@ class randomik(commands.Cog):
 
 
     @app_commands.command(name="ship", description="Перевірте сумісність учасників (Не сприймайте всерйоз)")
+    @app_commands.guild_only()
     @app_commands.describe(користувач1="Оберіть першого користувача", користувач2="Оберіть другого користувача", приховано="Можете застосувати команду приватно")
     async def ship(self, interaction: discord.Interaction, користувач1: discord.Member, користувач2: discord.Member, приховано: bool = False):
 
@@ -81,15 +81,20 @@ class randomik(commands.Cog):
         else:
             відповідь = "100% влучання, ви створені одне для одного :3"
 
-        try:
-            embed = discord.Embed(description=f"💖 {користувач1.mention} + {користувач2.mention}", color=discord.Color.from_str("#e4477c")).set_footer(text="💫 Перевірка сумісності")
-            embed.add_field(name=f"Сумісність: {per}%", value=відповідь, inline=False)
-            await interaction.response.send_message(embed=embed, ephemeral=приховано)
-        except discord.HTTPException:
-            return await interaction.response.send_message("Щось пішло не так", ephemeral=True)
+        embed = discord.Embed(description=f"💖 {користувач1.mention} + {користувач2.mention}", color=discord.Color.from_str("#e4477c")).set_footer(text="💫 Перевірка сумісності")
+        embed.add_field(name=f"Сумісність: {per}%", value=відповідь, inline=False)
+        await interaction.response.send_message(embed=embed, ephemeral=приховано)
 
 
 
 async def setup(bot):
     await bot.add_cog(randomik(bot))
 
+
+# #ed3326 Червоний
+# #eb8a3f Помаранчевий
+# #e8cb38 Жовтий
+# #3feb45 Зелений
+# #344feb Cиній
+# #a81ced Фіолетовий
+# #e4477c Рожевий

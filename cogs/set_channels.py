@@ -22,15 +22,15 @@ class set_channels(commands.Cog):
     async def set_channel(self, interaction: discord.Interaction, тип: app_commands.Choice[str], канал: discord.TextChannel | None = None):
 
         if not interaction.user.guild_permissions.administrator:
-            embed = discord.Embed(description="У вас немає прав, щоб використовувати цю команду", color=discord.Color.from_str("#ebe23f"))
+            embed = discord.Embed(description="❌ У вас немає прав, щоб використовувати цю команду", color=discord.Color.from_str("#ed3326"))
             return await interaction.response.send_message(embed=embed, ephemeral=True)
         
         if канал:
             if interaction.guild.me:
                 permissions = канал.permissions_for(interaction.guild.me)
                 if not permissions.view_channel or not permissions.send_messages:
-                    embed = discord.Embed(description=f"У мене немає прав переглядати канал або надсилати повідомлення в {канал.mention}",
-                    color=discord.Color.from_str("#ebe23f"))
+                    embed = discord.Embed(description=f"❌ У мене немає прав переглядати канал або надсилати повідомлення в {канал.mention}",
+                    color=discord.Color.from_str("#ed3326"))
                     return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         час_футер = datetime.datetime.now(datetime.timezone.utc)    
@@ -40,8 +40,8 @@ class set_channels(commands.Cog):
             if канал:
                 everyonecanal = канал.permissions_for(interaction.guild.default_role)
                 if everyonecanal.view_channel:
-                    embed = discord.Embed(description="Цей канал відкритий для @everyone. Оберіть приватний канал тільки для модераторів",
-                    color=discord.Color.from_str("#ebe23f"))
+                    embed = discord.Embed(description="⚠️ Цей канал відкритий для @everyone. Оберіть приватний канал тільки для модераторів",
+                    color=discord.Color.from_str("#e8cb38"))
                     return await interaction.response.send_message(embed=embed, ephemeral=True)
                 
             set_guild_log_channel_id(interaction.guild.id, canal_id)
@@ -51,7 +51,7 @@ class set_channels(commands.Cog):
 
             if канал:
                 if isinstance(lcanal, discord.TextChannel):
-                    embed = discord.Embed(title=f"📒 Було змінено канал для лоґів", color=discord.Color.from_str("#ebe23f"), timestamp=час_футер)
+                    embed = discord.Embed(title=f"📒 Було змінено канал для лоґів", color=discord.Color.from_str("#e8cb38"), timestamp=час_футер)
                     embed.add_field(name="Канал", value=lcanal.mention)
                     embed.add_field(name="Модератор", value=interaction.user.mention)
                     embed.set_footer(text=f"{interaction.guild.name}")
@@ -67,7 +67,7 @@ class set_channels(commands.Cog):
                 try:
                     lcanal = лоґ_канал(interaction.guild)
                     if lcanal:
-                        embed = discord.Embed(title=f"📒 Було змінено канал для привітань", color=discord.Color.from_str("#ebe23f"), timestamp=час_футер)
+                        embed = discord.Embed(title=f"📒 Було змінено канал для привітань", color=discord.Color.from_str("#e8cb38"), timestamp=час_футер)
                         embed.add_field(name="Канал", value=канал.mention)
                         embed.add_field(name="Модератор", value=interaction.user.mention)
                         embed.set_footer(text=f"{interaction.guild.name}")
@@ -82,7 +82,7 @@ class set_channels(commands.Cog):
                 try:
                     lcanal = лоґ_канал(interaction.guild)
                     if lcanal:
-                        embed = discord.Embed(title=f"📒 Було змінено канал для скарг", color=discord.Color.from_str("#ebe23f"), timestamp=час_футер)
+                        embed = discord.Embed(title=f"📒 Було змінено канал для скарг", color=discord.Color.from_str("#e8cb38"), timestamp=час_футер)
                         embed.add_field(name="Канал", value=канал.mention)
                         embed.add_field(name="Модератор", value=interaction.user.mention)
                         embed.set_footer(text=f"{interaction.guild.name}")
@@ -97,7 +97,7 @@ class set_channels(commands.Cog):
                 try:
                     lcanal = лоґ_канал(interaction.guild)
                     if lcanal:
-                        embed = discord.Embed(title=f"📒 Було змінено канал для днів народжень", color=discord.Color.from_str("#ebe23f"), timestamp=час_футер)
+                        embed = discord.Embed(title=f"📒 Було змінено канал для днів народжень", color=discord.Color.from_str("#e8cb38"), timestamp=час_футер)
                         embed.add_field(name="Канал", value=канал.mention)
                         embed.add_field(name="Модератор", value=interaction.user.mention)
                         embed.set_footer(text=f"{interaction.guild.name}")
@@ -116,7 +116,7 @@ class set_channels(commands.Cog):
             try:
                 lcanal = лоґ_канал(interaction.guild)
                 if lcanal:
-                    embed = discord.Embed(title=f"📒 Було прибрано канал для {тип.name.lower()}", color=discord.Color.from_str("#ebe23f"), timestamp=час_футер)
+                    embed = discord.Embed(title=f"📒 Було прибрано канал для {тип.name.lower()}", color=discord.Color.from_str("#e8cb38"), timestamp=час_футер)
                     embed.add_field(name="Модератор", value=interaction.user.mention)
                     embed.set_footer(text=f"{interaction.guild.name}")
                     await lcanal.send(embed=embed)
@@ -125,3 +125,11 @@ class set_channels(commands.Cog):
 
 async def setup(bot):
     await bot.add_cog(set_channels(bot))
+
+# #ed3326 Червоний
+# #eb8a3f Помаранчевий
+# #e8cb38 Жовтий
+# #3feb45 Зелений
+# #344feb Cиній
+# #a81ced Фіолетовий
+# #e4477c Рожевий
