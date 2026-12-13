@@ -113,8 +113,15 @@ class na_shos(commands.Cog):
 
             модератор = проходить.user.mention if проходить.user else "Невідомо"
 
+            if користувач.joined_at:
+                kjoined = int(користувач.joined_at.timestamp())
+                kjoinedt = f"<t:{kjoined}:f> (<t:{kjoined}:R>)"
+            else:
+                kjoinedt = "Невідомо"
+
             lembed = discord.Embed(title="Бан", description=f"🔨 Було забанено <@{користувач.id}>", color=discord.Color.from_str("#ed3326"))
             lembed.add_field(name="Модератор", value=модератор, inline=True)
+            lembed.add_field(name="Дата приєднання", value=kjoinedt, inline=False)
             lembed.add_field(name="Причина", value=причина, inline=False)
             lembed.set_thumbnail(url=користувач.display_avatar.url)
             lembed.set_footer(text=сервер.name)
@@ -152,10 +159,17 @@ class na_shos(commands.Cog):
                         час_футер = datetime.datetime.now(datetime.timezone.utc)    
 
                         модератор = проходить.user.mention if проходить.user else "Невідомо"
+                        
+                        if користувач.joined_at:
+                            kjoined = int(користувач.joined_at.timestamp())
+                            kjoinedt = f"<t:{kjoined}:f> (<t:{kjoined}:R>)"
+                        else:
+                            kjoinedt = "Невідомо"
 
                         lembed = discord.Embed(title=f"{користувач} були викинуті зі серверу", color=discord.Color.from_str("#ed3326"), timestamp=час_футер)
                         lembed.add_field(name="Користувач", value=f"<@{користувач.id}>", inline=True)
                         lembed.add_field(name="Модератор", value=модератор, inline=True)
+                        lembed.add_field(name="Дата приєднання", value=kjoinedt, inline=False)
                         lembed.add_field(name="Причина", value=причина, inline=False)
                         lembed.set_thumbnail(url=користувач.display_avatar.url)
                         lembed.set_footer(text=сервер.name)
@@ -176,10 +190,17 @@ class na_shos(commands.Cog):
         lcanal = лоґ_канал(сервер)
         if lcanal:
             
-            час_футер = datetime.datetime.now(datetime.timezone.utc)    
+            час_футер = datetime.datetime.now(datetime.timezone.utc)
+
+            if користувач.joined_at:
+                kjoined = int(користувач.joined_at.timestamp())
+                kjoinedt = f"<t:{kjoined}:f> (<t:{kjoined}:R>)"
+            else:
+                kjoinedt = "Невідомо"    
 
             lembed = discord.Embed(title=f"{користувач} покинули сервер", color=discord.Color.from_str("#ed3326"), timestamp=час_футер)
             lembed.add_field(name="Користувач", value=f"<@{користувач.id}>", inline=True)
+            lembed.add_field(name="Дата приєднання", value=kjoinedt, inline=False)
             lembed.set_thumbnail(url=користувач.display_avatar.url)
             lembed.set_footer(text=сервер.name)
 
