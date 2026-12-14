@@ -62,20 +62,20 @@ class AICog(commands.Cog):
                     print(f"Виникла помилка у {model} при генеруванні повідомлення: {e}")
                 
             if not vdalos or not vidpovid:
-                embed = discord.Embed(description="⛔ Виникла помилка з моделю", color=discord.Color.from_str("#ed3326"))
+                embed = discord.Embed(description="❌ Виникла помилка з моделю", color=discord.Color.from_str("#ed3326"))
                 return await interaction.followup.send(embed=embed, ephemeral=True)
                 
 
             vidpovidabs = vidpovid.choices[0].message.content
 
             if not vidpovidabs:
-                embed = discord.Embed(description="⛔ Модель не повернула відповідь", color=discord.Color.from_str("#ed3326"))
+                embed = discord.Embed(description="❌ Модель не повернула відповідь", color=discord.Color.from_str("#ed3326"))
                 return await interaction.followup.send(embed=embed, ephemeral=True)
 
             if len(vidpovidabs) > 2000:
                 vidpovidabs = vidpovidabs[:1997] + "..."
             
-            await interaction.followup.send(vidpovidabs)
+            await interaction.followup.send(vidpovidabs, allowed_mentions=discord.AllowedMentions.none())
 
         except Exception as e:
             print(f"Виникла помилка при звернені до ШІ: {e}")
