@@ -230,13 +230,18 @@ class moderacija(commands.Cog):
                 embed = discord.Embed(description="❌ Я не можу забанити цю людину, бо її роль на рівні моєї або вища", color=discord.Color.from_str("#ed3326"))
                 return await interaction.response.send_message(embed=embed, ephemeral=True)
 
-        match = re.match(r"^(\d+)([smhdy])$", час.lower())
+        match = re.fullmatch(r"^(\d+)(сек|sec|min|год|міс|хв|mo|дн|s|с|m|h|г|d|д|м|y|р)$", час.lower().strip())
         if not match:
-            embed = discord.Embed(description="⚠️ Неправильний формат часу. Формати: 30s, 40m, 12h, 30d, 1y", color=discord.Color.from_str("#e8cb38"))
+            embed = discord.Embed(description="⚠️ Неправильний формат часу. Формати: 30s(c), 40m(хв), 12h(г), 30d(д), 3mo(м) 1y(р)", color=discord.Color.from_str("#e8cb38"))
             return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         amount, unit = match.groups()
-        seconds = int(amount) * {"s": 1, "m": 60, "h": 3600, "d": 86400, "y": 31536000}[unit]
+        seconds = int(amount) * {"s": 1, "sec": 1, "с": 1, "сек": 1,
+        "m": 60, "min": 60, "хв": 60,
+        "h": 3600, "г": 3600, "год": 3600,
+        "d": 86400, "д": 86400, "дн": 86400,
+        "mo": 2592000, "м": 2592000, "міс": 2592000,
+        "y": 31536000, "р": 31536000}[unit]
 
         if seconds <= 0:
             embed = discord.Embed(description="⚠️ Час має бути більшим за 0", color=discord.Color.from_str("#e8cb38"))
@@ -392,13 +397,18 @@ class moderacija(commands.Cog):
             color=discord.Color.from_str("#ed3326"))
             return await interaction.response.send_message(embed=embed, ephemeral=True)
 
-        match = re.match(r"^(\d+)([smhdy])$", час.lower())
+        match = re.fullmatch(r"^(\d+)(сек|sec|min|год|міс|хв|mo|дн|s|с|m|h|г|d|д|м|y|р)$", час.lower().strip())
         if not match:
-            embed = discord.Embed(description="⚠️ Неправильний формат часу. Формати: 30s, 10m, 1h, 1d", color=discord.Color.from_str("#e8cb38"))
+            embed = discord.Embed(description="⚠️ Неправильний формат часу. Формати: 30s(c), 40m(хв), 12h(г), 10d(д), 1mo(м)", color=discord.Color.from_str("#e8cb38"))
             return await interaction.response.send_message(embed=embed, ephemeral=True)
 
         amount, unit = match.groups()
-        seconds = int(amount) * {"s": 1, "m": 60, "h": 3600, "d": 86400, "y": 31536000}[unit]
+        seconds = int(amount) * {"s": 1, "sec": 1, "с": 1, "сек": 1,
+        "m": 60, "min": 60, "хв": 60,
+        "h": 3600, "г": 3600, "год": 3600,
+        "d": 86400, "д": 86400, "дн": 86400,
+        "mo": 2419200, "м": 2419200, "міс": 2419200,
+        "y": 31536000, "р": 31536000}[unit]
 
         if seconds <= 0:
             embed = discord.Embed(description="❌ Час має бути більшим за 0", color=discord.Color.from_str("#ed3326"))
