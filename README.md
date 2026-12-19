@@ -95,7 +95,7 @@ python Flaki.py
 
 ### Flaki is built with Python and uses built-in Python modules that don't require installation:
 
-*   json, zoneinfo, datetime, time, asyncio, os, random, re, urllib.parse
+*   json, zoneinfo, datetime, time, asyncio, os, random, re, urllib.parse, aiohttp
 
 
 

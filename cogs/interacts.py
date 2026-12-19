@@ -1,5 +1,6 @@
 import discord
 import random
+import aiohttp
 from discord.ext import commands
 from discord import app_commands
 
@@ -11,19 +12,34 @@ class vzajemodiji(commands.Cog):
     async def hug(self, interaction: discord.Interaction, користувач: discord.Member):
 
         gifky = [
-        "https://nekos.best/api/v2/hug/46115641-beef-4ad4-841f-dd2687b1d9e0.gif",
         "https://static2.klipy.com/ii/e293a233a303a98e471f78d04e13a1b0/ba/1d/anJe7cZh.gif",
         "https://static2.klipy.com/ii/da290b156d64898341638f3c299e7478/ff/93/5sQUvdXu.gif",
-        "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/08/b9/k84sjhgxKTXRUp.gif",
-        "https://static2.klipy.com/ii/4e7bea9f7a3371424e6c16ebc93252fe/dd/91/vY7gLrEOuvxg.gif",
-        "https://nekos.best/api/v2/hug/4619bde0-9f22-4010-a58a-d6a4cb8d12a4.gif",
         "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/a6/5b/024vVAokiCm3He.gif",
-        "https://nekos.best/api/v2/hug/65eb2602-d986-417a-9422-ff1319d4b324.gif"
-
+        "https://static.klipy.com/ii/e293a233a303a98e471f78d04e13a1b0/b5/89/O7XkWHml.gif",
+        "https://static.klipy.com/ii/2f34308bfc69e8c858753b83566e3ab4/17/27/kcvoAHXRBNi2PWW.gif",
+        "https://static.klipy.com/ii/8ce8357c78ea940b9c2015daf05ce1a5/c0/c8/pKOWUtNR.gif",
+        "https://static.klipy.com/ii/806058dc2bb1252215f5013346b7dd2c/a8/df/bG1w81bBv3rRCvvr.gif",
+        "https://static.klipy.com/ii/a8ada81afc59159ea5c8927feffa2e31/84/39/hpDpYrT1Veha4XG8.gif"
 
         ]
-
-        rgif = random.choice(gifky)
+        rgif=None
+        if random.random() < 0.5:
+            rgif = random.choice(gifky)
+        else:
+            tout=aiohttp.ClientTimeout(total=5)
+            async with aiohttp.ClientSession(timeout=tout) as s:
+                try:
+                    async with s.get("https://nekos.best/api/v2/hug") as r:
+                        if r.status == 200:
+                            data = await r.json()
+                            gifs = data.get("results") or []
+                            if gifs:
+                                rndgif = random.choice(gifs)
+                                rgif = rndgif.get("url")
+                except (aiohttp.ClientError, TimeoutError):
+                    rgif=None
+        if not rgif:
+            rgif = random.choice(gifky)
 
         embed = discord.Embed(description=f"**{interaction.user.mention} обійняли {користувач.mention}**", color=discord.Color.from_str("#e4477c"))
         embed.set_image(url=rgif)
@@ -39,12 +55,29 @@ class vzajemodiji(commands.Cog):
         "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/24/83/RKNXaszfm6XL3.gif",
         "https://static2.klipy.com/ii/71b2873e478b9d8d0482ea3ec777ba7f/b0/f6/IBieSXmf.gif",
         "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/5d/29/Dw96Wd5mWMj6O9r.gif",
-        "https://static2.klipy.com/ii/2f34308bfc69e8c858753b83566e3ab4/17/27/AzmHjRWrK2ebNswMa.gif"
+        "https://static2.klipy.com/ii/2f34308bfc69e8c858753b83566e3ab4/17/27/AzmHjRWrK2ebNswMa.gif",
+        "https://cdn.discordapp.com/attachments/1228419662811893790/1552806675751379014/95664806_Uq1xaoKKpYOpJTz.gif"
 
         ]
 
-        rgif = random.choice(gifky)
-
+        rgif=None
+        if random.random() < 0.5:
+            rgif = random.choice(gifky)
+        else:
+            tout=aiohttp.ClientTimeout(total=5)
+            async with aiohttp.ClientSession(timeout=tout) as s:
+                try:
+                    async with s.get("https://nekos.best/api/v2/cuddle") as r:
+                        if r.status == 200:
+                            data = await r.json()
+                            gifs = data.get("results") or []
+                            if gifs:
+                                rndgif = random.choice(gifs)
+                                rgif = rndgif.get("url")
+                except (aiohttp.ClientError, TimeoutError):
+                    rgif=None
+        if not rgif:
+            rgif = random.choice(gifky)
         embed = discord.Embed(description=f"**{interaction.user.mention} обійняли {користувач.mention}**", color=discord.Color.from_str("#e4477c"))
         embed.set_image(url=rgif)
         print(rgif)
@@ -67,13 +100,29 @@ class vzajemodiji(commands.Cog):
         "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/51/1d/Dfvpu8dfu7pCnJ.gif",
         "https://cdn.discordapp.com/attachments/1335157147130003532/1578844352288129044/TwsfTSjrvDHltPFe.gif",
         "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/d7/59/1JDj9Gxaj0E1JdweHPR.gif",
-        "https://cdn.discordapp.com/attachments/1393267430876512266/1571593199154368692/tokyo-mew-mew-anime-cat-pat.gif",
-        "https://cdn.discordapp.com/attachments/1329369053696888843/1452244172223418439/Happy_headpats.gif"
+        "https://cdn.discordapp.com/attachments/1329369053696888843/1452244172223418439/Happy_headpats.gif",
+        "https://static.klipy.com/ii/f2418c18bcce1850365b13c6a1a83808/10/14/VJN9ADM3JB0Vx3vO.gif"
 
 
         ]
-
-        rgif = random.choice(gifky)
+        rgif=None
+        if random.random() < 0.3:
+            rgif = random.choice(gifky)
+        else:
+            tout=aiohttp.ClientTimeout(total=5)
+            async with aiohttp.ClientSession(timeout=tout) as s:
+                try:
+                    async with s.get("https://nekos.best/api/v2/pet") as r:
+                        if r.status == 200:
+                            data = await r.json()
+                            gifs = data.get("results") or []
+                            if gifs:
+                                rndgif = random.choice(gifs)
+                                rgif = rndgif.get("url")
+                except (aiohttp.ClientError, TimeoutError):
+                    rgif=None
+        if not rgif:
+            rgif = random.choice(gifky)
 
         embed = discord.Embed(description=f"**{interaction.user.mention} погладили {користувач.mention}**", color=discord.Color.from_str("#e4477c"))
         embed.set_image(url=rgif)
@@ -92,7 +141,24 @@ class vzajemodiji(commands.Cog):
 
         ]
 
-        rgif = random.choice(gifky)
+        rgif=None
+        if random.random() < 0.4:
+            rgif = random.choice(gifky)
+        else:
+            tout=aiohttp.ClientTimeout(total=5)
+            async with aiohttp.ClientSession(timeout=tout) as s:
+                try:
+                    async with s.get("https://nekos.best/api/v2/kiss") as r:
+                        if r.status == 200:
+                            data = await r.json()
+                            gifs = data.get("results") or []
+                            if gifs:
+                                rndgif = random.choice(gifs)
+                                rgif = rndgif.get("url")
+                except (aiohttp.ClientError, TimeoutError):
+                    rgif=None
+        if not rgif:
+            rgif = random.choice(gifky)
 
         embed = discord.Embed(description=f"**{interaction.user.mention} поцілували {користувач.mention}**", color=discord.Color.from_str("#e4477c"))
         embed.set_image(url=rgif)
