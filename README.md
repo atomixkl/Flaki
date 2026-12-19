@@ -90,8 +90,6 @@ python Flaki.py
 
 **3. Reminders**
 
-**4. Improved interactions**
-
 
 ### Flaki is built with Python and uses built-in Python modules that don't require installation:
 
