@@ -113,13 +113,16 @@ class na_shos(commands.Cog):
 
             модератор = проходить.user.mention if проходить.user else "Невідомо"
 
+            час_футер = datetime.datetime.now(datetime.timezone.utc)    
+
+
             if користувач.joined_at:
                 kjoined = int(користувач.joined_at.timestamp())
                 kjoinedt = f"<t:{kjoined}:f> (<t:{kjoined}:R>)"
             else:
                 kjoinedt = "Невідомо"
 
-            lembed = discord.Embed(title="Бан", description=f"🔨 Було забанено <@{користувач.id}>", color=discord.Color.from_str("#ed3326"))
+            lembed = discord.Embed(title="Бан", description=f"Було забанено <@{користувач.id}>", color=discord.Color.from_str("#ed3326"), timestamp=час_футер)
             lembed.add_field(name="Модератор", value=модератор, inline=True)
             lembed.add_field(name="Дата приєднання", value=kjoinedt, inline=False)
             lembed.add_field(name="Причина", value=причина, inline=False)

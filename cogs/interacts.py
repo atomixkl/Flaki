@@ -56,7 +56,8 @@ class vzajemodiji(commands.Cog):
         "https://static2.klipy.com/ii/71b2873e478b9d8d0482ea3ec777ba7f/b0/f6/IBieSXmf.gif",
         "https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/5d/29/Dw96Wd5mWMj6O9r.gif",
         "https://static2.klipy.com/ii/2f34308bfc69e8c858753b83566e3ab4/17/27/AzmHjRWrK2ebNswMa.gif",
-        "https://cdn.discordapp.com/attachments/1228419662811893790/1552806675751379014/95664806_Uq1xaoKKpYOpJTz.gif"
+        "https://cdn.discordapp.com/attachments/1228419662811893790/1552806675751379014/95664806_Uq1xaoKKpYOpJTz.gif",
+        "https://tenor.com/view/furry-cute-cuddle-meow-cat-gif-16918629293451030124"
 
         ]
 

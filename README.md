@@ -18,7 +18,7 @@
 
 **2. Fun:**
 
-* Flip the coin, magic 8-ball, shipping, choosing random number
+* Flip the coin, magic 8-ball, shipping, choosing random number, poll
 
 **3. Interactions:**
 

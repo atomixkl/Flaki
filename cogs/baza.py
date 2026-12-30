@@ -95,7 +95,18 @@ class bya(commands.Cog):
         obrgif = random.choice(gifs)
 
         await interaction.response.send_message(obrgif)
+    
+    @app_commands.command(name="poll", description="Зробіть якесь цікаве опитування в чаті 0w0")
+    @app_commands.describe(питання="Напишіть про що саме треба запитати")
+    @app_commands.guild_only()
+    async def poll(self, interaction: discord.Interaction, питання: str):
         
+        чпитання = питання.strip().capitalize()
+        embed = discord.Embed(title=f"Питання: {чпитання}", color=discord.Color.from_str("#344feb")).set_footer(text="📊 Опитування")
+        await interaction.response.send_message(embed=embed)
+        asking = await interaction.original_response()
+        await asking.add_reaction("✅")        
+        await asking.add_reaction("❌")        
 
 async def setup(bot):
     await bot.add_cog(bya(bot))

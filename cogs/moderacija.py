@@ -585,10 +585,10 @@ class moderacija(commands.Cog):
 
 
     @app_commands.command(name="purge", description="Масово видаляє певну кількість повідомлень")
-    @app_commands.describe(кількість_повідомлень="Скільки видалити повідомлень у цьому каналі", приховано="Можете застосувати команду приватно")
+    @app_commands.describe(кількість_повідомлень="Скільки видалити повідомлень у цьому каналі")
     @app_commands.guild_only()
     @app_commands.default_permissions(administrator=True)
-    async def purge(self, interaction: discord.Interaction, кількість_повідомлень: int, приховано: bool = False):
+    async def purge(self, interaction: discord.Interaction, кількість_повідомлень: int):
 
         await interaction.response.defer(ephemeral=True)
 
@@ -620,7 +620,7 @@ class moderacija(commands.Cog):
             return await interaction.followup.send(embed=embed, ephemeral=True)
 
         embed = discord.Embed(description=f"🗑️ Успішно видалено повідомлень: {len(видалено)}", color=discord.Color.from_str("#3feb45"))
-        await interaction.followup.send(embed=embed, ephemeral=приховано)
+        await interaction.followup.send(embed=embed, ephemeral=True)
 
         
         lcanal = лоґ_канал(interaction.guild)
