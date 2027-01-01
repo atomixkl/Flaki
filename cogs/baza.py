@@ -102,7 +102,7 @@ class bya(commands.Cog):
     async def poll(self, interaction: discord.Interaction, питання: str):
         
         чпитання = питання.strip().capitalize()
-        embed = discord.Embed(title=f"Питання: {чпитання}", color=discord.Color.from_str("#344feb")).set_footer(text="📊 Опитування")
+        embed = discord.Embed(title=f"Питання:", description=чпитання, color=discord.Color.from_str("#344feb")).set_footer(text="📊 Опитування")
         await interaction.response.send_message(embed=embed)
         asking = await interaction.original_response()
         await asking.add_reaction("✅")        

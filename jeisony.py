@@ -1,6 +1,7 @@
 import json
 import time
 import discord
+import uuid
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -394,3 +395,64 @@ def get_last_birthday_greeted(guild_id: int) -> str | None:
         return None
     val = greeted.get(str(guild_id))
     return val if isinstance(val, str) else None
+
+# ------------------------------------------------------------------------------
+
+
+REMINDERS_F = "reminders.json"
+reminders_data: list = load_json(REMINDERS_F, [])
+if not isinstance(reminders_data, list):
+    reminders_data = []
+
+def add_reminder(user_id: int, channel_id: int, due_at: float, text: str, guild_id: int | None = None) -> dict:
+    entry = {
+        "id": uuid.uuid4().hex[:8],
+        "guild_id": guild_id,
+        "channel_id": int(channel_id),
+        "user_id": int(user_id),
+        "due_at": float(due_at),
+        "text": text.strip(),
+        "created_at": time.time(),
+    }
+    reminders_data.append(entry)
+    save_json(REMINDERS_F, reminders_data)
+    return entry
+
+def get_due_reminders(now_ts: float | None = None) -> list[dict]:
+    now = time.time() if now_ts is None else float(now_ts)
+    due: list[dict] = []
+    for item in reminders_data:
+        if isinstance(item, dict) and float(item.get("due_at", 0)) <= now:
+            due.append(item)
+    return due
+
+def remove_reminder(reminder_id: str) -> bool:
+    for i, item in enumerate(reminders_data):
+        if isinstance(item, dict) and item.get("id") == reminder_id:
+            del reminders_data[i]
+            save_json(REMINDERS_F, reminders_data)
+            return True
+    return False
+
+def get_user_reminders(user_id: int, guild_id: int | None = None) -> list[dict]:
+    uid = int(user_id)
+    result: list[dict] = []
+    for item in reminders_data:
+        if not isinstance(item, dict) or item.get("user_id") != uid:
+            continue
+        if guild_id is not None and item.get("guild_id") != guild_id:
+            continue
+        result.append(item)
+    return sorted(result, key=lambda x: float(x.get("due_at", 0)))
+
+def set_reminders_channel(guild_id: int, channel_id: int | None) -> None:
+    cfg = ensure_guild_cfg(guild_id)
+    if channel_id is None:
+        cfg.pop("reminders_channel_id", None)
+    else:
+        cfg["reminders_channel_id"] = channel_id
+    save_json(GUILDS_CONF_F, guilds_data)
+
+def get_reminders_channel_id(guild_id: int) -> int | None:
+    val = get_guild_config(guild_id).get("reminders_channel_id")
+    return val if isinstance(val, int) and not isinstance(val, bool) else None
