@@ -17,18 +17,47 @@ class birthdays(commands.Cog):
     
     @app_commands.command(name="birthday", description="Встановіть ваше день народження :3")
     @app_commands.describe(день="Введіть день вашого дня народження (1-31)", місяць="Введіть місяць вашого дня народження (1-12)")
+    @app_commands.describe(дія="Виберіть тип дії")
     @app_commands.guild_only()
-    async def birthday(self, interaction: discord.Interaction, день: int, місяць: int):
-        try:
-            datetime.date(2000, місяць, день)
-        except ValueError:
-            embed = discord.Embed(description=f"⚠️ Не правильно введено дату: {день:02d}.{місяць:02d}", color=discord.Color.from_str("#e8cb38"))
+    @app_commands.choices(дія=[
+        app_commands.Choice(name="Додати день народження", value="add"),
+        app_commands.Choice(name="Прибрати день народження", value="remove")
+    ])
+    
+    async def birthday(self, interaction: discord.Interaction, дія: app_commands.Choice[str], день: int | None = None, місяць: int| None = None):
+
+        if дія.value == "remove":
+            дні_народження = get_guild_birthdays(interaction.guild.id)
+            if str(interaction.user.id) not in дні_народження:
+                embed = discord.Embed(description="⚠️ У вас ще не встановлено день народження", color=discord.Color.from_str("#e8cb38"))
+                return await interaction.response.send_message(embed=embed, ephemeral=True)
+
+            remove_user_birthday(interaction.guild.id, interaction.user.id)
+
+            embed = discord.Embed(description=f"✅ Успішно прибрано ваш день народження", color=discord.Color.from_str("#3feb45"))
             return await interaction.response.send_message(embed=embed, ephemeral=True)
 
-        rn_ts = int(datetime.datetime.now(datetime.timezone.utc).timestamp())
-        set_user_birthday(interaction.guild.id, interaction.user.id, день, місяць, last_active=rn_ts)
-        embed = discord.Embed(description=f"✅ Успішно додано ваш день народження: {день:02d}.{місяць:02d}", color=discord.Color.from_str("#3feb45"))
-        await interaction.response.send_message(embed=embed, ephemeral=True)
+
+        if дія.value == "add":
+
+            if день is None or місяць is None:
+                embed = discord.Embed(description="⚠️ Треба ввести день та місяць вашого дня народження", color=discord.Color.from_str("#e8cb38"))
+                return await interaction.response.send_message(embed=embed, ephemeral=True)
+
+            try:
+                datetime.date(2000, місяць, день)
+            except ValueError:
+                embed = discord.Embed(description=f"⚠️ Не правильно введено дату: {день:02d}.{місяць:02d}", color=discord.Color.from_str("#e8cb38"))
+                return await interaction.response.send_message(embed=embed, ephemeral=True)
+
+            rn_ts = int(datetime.datetime.now(datetime.timezone.utc).timestamp())
+            set_user_birthday(interaction.guild.id, interaction.user.id, день, місяць, last_active=rn_ts)
+            embed = discord.Embed(description=f"✅ Успішно додано ваш день народження: {день:02d}.{місяць:02d}", color=discord.Color.from_str("#3feb45"))
+            await interaction.response.send_message(embed=embed, ephemeral=True)
+        
+        else:
+            embed = discord.Embed(description="⚠️ Щось пішло не так, не знайдено дію", color=discord.Color.from_str("#e8cb38"))
+            await interaction.response.send_message(embed=embed, ephemeral=True)
     
     @staticmethod
     def today_users(guild: discord.Guild, день: int, місяць: int):
@@ -89,18 +118,6 @@ class birthdays(commands.Cog):
                     continue
             set_last_birthday_greeted(guild.id, rnday)
 
-    @app_commands.command(name="birthday_remove", description="Видаліть ваш день народження")
-    @app_commands.guild_only()
-    async def birthday_remove(self, interaction: discord.Interaction):
-        дні_народження = get_guild_birthdays(interaction.guild.id)
-        if str(interaction.user.id) not in дні_народження:
-            embed = discord.Embed(description="⚠️ У вас ще не встановлено день народження", color=discord.Color.from_str("#e8cb38"))
-            return await interaction.response.send_message(embed=embed, ephemeral=True)
-
-        remove_user_birthday(interaction.guild.id, interaction.user.id)
-
-        embed = discord.Embed(description=f"✅ Успішно прибрано ваш день народження", color=discord.Color.from_str("#3feb45"))
-        await interaction.response.send_message(embed=embed, ephemeral=True)
     
     @bday_loop.before_loop
     async def before_bday_loop(self):
